@@ -11,7 +11,7 @@ Usage: bash install.sh [options]
   --dry-run        Show planned packages; make no changes
   --yes            Skip confirmation (not recommended)
   --help           Show this help
-Ubuntu/Debian family only. No third-party repositories or remote scripts.
+Ubuntu/Debian family only. Uses configured apt repositories; no third-party sources.
 EOF
 }
 while (($#)); do
@@ -34,10 +34,10 @@ fi
 command -v apt-get >/dev/null 2>&1 || { echo "apt-get is required." >&2; exit 1; }
 declare -A PROFILE_PACKAGES
 PROFILE_PACKAGES[rookie]="git python3 python3-venv python3-pip pipx build-essential curl ca-certificates"
-PROFILE_PACKAGES[developer]="git python3 python3-venv python3-pip pipx build-essential cmake pkg-config jq ripgrep shellcheck"
-PROFILE_PACKAGES[security]="git python3 python3-venv python3-pip jq shellcheck"
-PROFILE_PACKAGES[research]="git python3 python3-venv python3-pip jq sqlite3 ripgrep"
-PROFILE_PACKAGES[full]="git python3 python3-venv python3-pip pipx build-essential cmake pkg-config curl ca-certificates jq ripgrep shellcheck sqlite3"
+PROFILE_PACKAGES[developer]="git python3 python3-venv python3-pip pipx build-essential cmake pkg-config jq ripgrep shellcheck cargo rustc rustfmt clang gdb binutils file strace ltrace podman buildah skopeo ansible-core"
+PROFILE_PACKAGES[security]="git python3 python3-venv python3-pip jq shellcheck lynis apparmor-utils debsums gpg clamav binutils file strace tcpdump"
+PROFILE_PACKAGES[research]="git python3 python3-venv python3-pip jq sqlite3 ripgrep poppler-utils tesseract-ocr libimage-exiftool-perl dnsutils whois"
+PROFILE_PACKAGES[full]="git python3 python3-venv python3-pip pipx build-essential cmake pkg-config curl ca-certificates jq ripgrep shellcheck cargo rustc rustfmt clang gdb binutils file strace ltrace podman buildah skopeo ansible-core lynis apparmor-utils debsums gpg clamav tcpdump sqlite3 poppler-utils tesseract-ocr libimage-exiftool-perl dnsutils whois"
 read -r -a REQUESTED <<< "${PROFILE_PACKAGES[$PROFILE]}"
 AVAILABLE=(); MISSING=()
 for package in "${REQUESTED[@]}"; do
@@ -46,7 +46,8 @@ done
 echo "$APP_NAME — profile: $PROFILE — ${PRETTY_NAME:-$ID}"
 printf 'Available: %s\n' "${AVAILABLE[*]:-(none)}"
 (("${#MISSING[@]}" == 0)) || printf 'Unavailable: %s\n' "${MISSING[*]}"
-echo "No external repositories, remote scripts, services, agents, telemetry, or listeners are configured."
+echo "No external repositories, remote scripts, agents, telemetry, or network listeners are configured."
+echo "Review optional tools and their privileges before using them; installation does not authorize testing targets."
 if ((DRY_RUN)); then echo "Dry run complete; no changes made."; exit 0; fi
 (("${#AVAILABLE[@]}" > 0)) || { echo "No packages available." >&2; exit 1; }
 if (( ! YES )); then
@@ -59,4 +60,5 @@ if ((EUID == 0)); then APT=(apt-get); else
 fi
 "${APT[@]}" update
 "${APT[@]}" install --no-install-recommends -y "${AVAILABLE[@]}"
-echo "Base packages installed. This does not constitute a complete or certified security workstation."
+echo "Base packages installed. Review documentation and configure tools individually."
+echo "This does not constitute a complete or certified security workstation."
