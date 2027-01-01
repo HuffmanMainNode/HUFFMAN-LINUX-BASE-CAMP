@@ -70,7 +70,7 @@ fn parse_string(raw: &str) -> Result<String, String> {
             match chars.next() {
                 Some('"') => result.push('"'),
                 Some('\\') => result.push('\\'),
-                _ => return Err(error("only \\" and \\\\ string escapes are supported")),
+                _ => return Err(error(r#"only \" and \\ string escapes are supported"#)),
             }
         } else if ch.is_control() {
             return Err(error("control characters are not permitted in strings"));
