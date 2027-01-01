@@ -57,6 +57,7 @@ if [[ -n "$SOURCE_DIR" ]]; then
   if [[ "$SOURCE_DIR" != "$DEST" ]]; then
     if [[ -e "$DEST" ]]; then
       if valid_tree "$DEST"; then
+        SOURCE_DIR=$DEST
         echo "Base Camp source already exists at $DEST; refusing to overwrite it."
       else
         echo "Destination exists and is not a recognized Base Camp tree: $DEST" >&2; exit 1
@@ -79,7 +80,7 @@ else
   TMP=$(mktemp -d "${TMPDIR:-/tmp}/huffman-basecamp.XXXXXX")
   cleanup() { rm -rf "$TMP"; }
   trap cleanup EXIT HUP INT TERM
-  if command -v git >/dev/null 2>&1; then
+  if [[ "${BASECAMP_FORCE_ARCHIVE:-0}" != 1 ]] && command -v git >/dev/null 2>&1; then
     echo "[1/4] Downloading Base Camp source with Git"
     git clone --depth 1 "$REPO_URL" "$TMP/source"
     SOURCE_DIR="$TMP/source"
