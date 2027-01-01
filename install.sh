@@ -38,6 +38,7 @@ PROFILE_PACKAGES[developer]="git python3 python3-venv python3-pip pipx build-ess
 PROFILE_PACKAGES[security]="git python3 python3-venv python3-pip jq shellcheck lynis apparmor-utils debsums gpg clamav binutils file strace tcpdump"
 PROFILE_PACKAGES[research]="git python3 python3-venv python3-pip jq sqlite3 ripgrep poppler-utils tesseract-ocr libimage-exiftool-perl dnsutils whois"
 PROFILE_PACKAGES[full]="git python3 python3-venv python3-pip pipx build-essential cmake pkg-config curl ca-certificates jq ripgrep shellcheck cargo rustc rustfmt clang gdb binutils file strace ltrace podman buildah skopeo ansible-core lynis apparmor-utils debsums gpg clamav tcpdump sqlite3 poppler-utils tesseract-ocr libimage-exiftool-perl dnsutils whois"
+ # shellcheck disable=SC2206
 read -r -a REQUESTED <<< "${PROFILE_PACKAGES[$PROFILE]}"
 AVAILABLE=(); MISSING=()
 for package in "${REQUESTED[@]}"; do
