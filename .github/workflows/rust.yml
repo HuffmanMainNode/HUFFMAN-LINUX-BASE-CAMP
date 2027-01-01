@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Install distro Rust toolchain
-        run: sudo apt-get update && sudo apt-get install -y cargo rustc rustfmt
+        run: sudo apt-get update && sudo apt-get install -y cargo rustc rustfmt shellcheck
       - name: Rust formatting
         run: cargo fmt --all -- --check
       - name: Rust tests
@@ -22,6 +22,6 @@ jobs:
       - name: Verify local installation package
         run: cargo install --path . --locked --root "$RUNNER_TEMP/rusty-install"
       - name: Installer syntax and tests
-        run: bash -n install.sh && bash tests/test_installer.sh
+        run: bash -n install.sh && bash tests/test_installer.sh && shellcheck install.sh tests/test_installer.sh tests/test_rusty_cli.sh
       - name: Validate JSON manifests
         run: python3 -m json.tool manifests/profiles.json >/dev/null && python3 -m json.tool manifests/ecosystem.json >/dev/null && python3 -m json.tool manifests/tool-catalog.json >/dev/null
