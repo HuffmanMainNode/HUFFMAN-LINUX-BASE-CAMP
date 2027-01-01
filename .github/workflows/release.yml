@@ -7,7 +7,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
     name: Rusty ${{ matrix.platform }}
@@ -20,8 +20,6 @@ jobs:
             os: ubuntu-latest
           - platform: windows-x86_64
             os: windows-latest
-          - platform: macos-aarch64
-            os: macos-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Install Rust toolchain
@@ -55,15 +53,6 @@ jobs:
           Compress-Archive -Path dist/rusty-windows-x86_64.exe -DestinationPath dist/rusty-windows-x86_64.zip
           $hash = (Get-FileHash -Algorithm SHA256 dist/rusty-windows-x86_64.zip).Hash.ToLower()
           "$hash  rusty-windows-x86_64.zip" | Set-Content -Encoding ascii dist/SHA256SUMS-windows-x86_64
-      - name: Package macOS Apple Silicon binary and checksum
-        if: runner.os == 'macOS'
-        shell: bash
-        run: |
-          mkdir -p dist
-          cp target/release/rusty dist/rusty-macos-aarch64
-          tar -C dist -czf dist/rusty-macos-aarch64.tar.gz rusty-macos-aarch64
-          cd dist
-          shasum -a 256 rusty-macos-aarch64.tar.gz > SHA256SUMS-macos-aarch64
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: rusty-${{ matrix.platform }}
@@ -74,6 +63,8 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
