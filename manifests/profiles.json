@@ -4,10 +4,10 @@
   "package_manager": "apt",
   "profiles": {
     "rookie": ["git", "python3", "python3-venv", "python3-pip", "pipx", "build-essential", "curl", "ca-certificates"],
-    "developer": ["git", "python3", "python3-venv", "python3-pip", "pipx", "build-essential", "cmake", "pkg-config", "jq", "ripgrep", "shellcheck"],
-    "security": ["git", "python3", "python3-venv", "python3-pip", "jq", "shellcheck"],
-    "research": ["git", "python3", "python3-venv", "python3-pip", "jq", "sqlite3", "ripgrep"],
-    "full": ["git", "python3", "python3-venv", "python3-pip", "pipx", "build-essential", "cmake", "pkg-config", "curl", "ca-certificates", "jq", "ripgrep", "shellcheck", "sqlite3"]
+    "developer": ["git", "python3", "python3-venv", "python3-pip", "pipx", "build-essential", "cmake", "pkg-config", "jq", "ripgrep", "shellcheck", "cargo", "rustc", "rustfmt", "clang", "gdb", "binutils", "file", "strace", "ltrace", "podman", "buildah", "skopeo", "ansible-core"],
+    "security": ["git", "python3", "python3-venv", "python3-pip", "jq", "shellcheck", "lynis", "apparmor-utils", "debsums", "gpg", "clamav", "binutils", "file", "strace", "tcpdump"],
+    "research": ["git", "python3", "python3-venv", "python3-pip", "jq", "sqlite3", "ripgrep", "poppler-utils", "tesseract-ocr", "libimage-exiftool-perl", "dnsutils", "whois"],
+    "full": ["git", "python3", "python3-venv", "python3-pip", "pipx", "build-essential", "cmake", "pkg-config", "curl", "ca-certificates", "jq", "ripgrep", "shellcheck", "cargo", "rustc", "rustfmt", "clang", "gdb", "binutils", "file", "strace", "ltrace", "podman", "buildah", "skopeo", "ansible-core", "lynis", "apparmor-utils", "debsums", "gpg", "clamav", "tcpdump", "sqlite3", "poppler-utils", "tesseract-ocr", "libimage-exiftool-perl", "dnsutils", "whois"]
   },
   "security": {
     "third_party_repositories": false,
@@ -15,5 +15,10 @@
     "telemetry": false,
     "services_enabled": false,
     "agent_execution": false
-  }
+  },
+  "notes": [
+    "Package availability differs by distribution release; unavailable packages are reported and skipped.",
+    "Installing a tool does not authorize its use against systems or targets.",
+    "No external repository or downloaded installer is added by this manifest."
+  ]
 }
