@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "platforms": ["ubuntu", "debian"],
+  "package_manager": "apt",
+  "profiles": {
+    "rookie": ["git", "python3", "python3-venv", "python3-pip", "pipx", "build-essential", "curl", "ca-certificates"],
+    "developer": ["git", "python3", "python3-venv", "python3-pip", "pipx", "build-essential", "cmake", "pkg-config", "jq", "ripgrep", "shellcheck"],
+    "security": ["git", "python3", "python3-venv", "python3-pip", "jq", "shellcheck"],
+    "research": ["git", "python3", "python3-venv", "python3-pip", "jq", "sqlite3", "ripgrep"],
+    "full": ["git", "python3", "python3-venv", "python3-pip", "pipx", "build-essential", "cmake", "pkg-config", "curl", "ca-certificates", "jq", "ripgrep", "shellcheck", "sqlite3"]
+  },
+  "security": {
+    "third_party_repositories": false,
+    "remote_script_execution": false,
+    "telemetry": false,
+    "services_enabled": false,
+    "agent_execution": false
+  }
+}
