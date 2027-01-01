@@ -9,6 +9,7 @@ Read AGENTS.md first. It defines safe operating boundaries and first-contact wor
 - docs/ARCHITECTURE.md: subsystem boundaries.
 - docs/SECURITY-MODEL.md: threat model and privacy/safety defaults.
 - docs/RUSTY.md: agent identity, swarm composition and task-contract CLI.
+- docs/AGENT-COMMUNICATION.md: future message envelope, agent roles, continuity and runtime acceptance gates.
 - docs/TOOL-CATALOG.md and manifests/tool-catalog.json: tool families and review status.
 - manifests/profiles.json: current apt package profiles.
 - manifests/ecosystem.json: public HuffmanMainNode repositories; reference-only, never auto-executed.
