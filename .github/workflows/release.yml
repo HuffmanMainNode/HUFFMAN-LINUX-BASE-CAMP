@@ -1,0 +1,59 @@
+name: Rusty release artifacts
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Rusty ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x86_64
+            os: ubuntu-latest
+          - platform: windows-x86_64
+            os: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify source license
+        run: python -c "from pathlib import Path; assert Path('LICENSE').is_file()"
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Run Rust tests
+        run: cargo test --locked
+      - name: Build optimized Rusty binary
+        run: cargo build --locked --release
+      - name: Package Linux binary and checksum
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp target/release/rusty dist/rusty-linux-x86_64
+          tar -C dist -czf dist/rusty-linux-x86_64.tar.gz rusty-linux-x86_64
+          cd dist
+          sha256sum rusty-linux-x86_64.tar.gz > SHA256SUMS
+      - name: Package Windows binary and checksum
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target/release/rusty.exe dist/rusty-windows-x86_64.exe
+          Compress-Archive -Path dist/rusty-windows-x86_64.exe -DestinationPath dist/rusty-windows-x86_64.zip
+          $hash = (Get-FileHash -Algorithm SHA256 dist/rusty-windows-x86_64.zip).Hash.ToLower()
+          "$hash  rusty-windows-x86_64.zip" | Set-Content -Encoding ascii dist/SHA256SUMS
+      - name: Upload independent platform package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rusty-${{ matrix.platform }}-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
