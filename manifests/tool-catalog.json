@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "policy": "Reference catalogue only. Entries marked review-required are not installed or executed by Base Camp.",
+  "families": [
+    {
+      "id": "development",
+      "purpose": "Build, test, debug and package open-source software.",
+      "apt_baseline": ["git", "python3", "build-essential", "cmake", "pkg-config", "clang", "gdb", "cargo", "rustc", "rustfmt"],
+      "optional_review_required": ["Go toolchain", "Node.js toolchain", "Java toolchain", "GitHub CLI", "Ruff", "pytest", "Semgrep", "Gitleaks"]
+    },
+    {
+      "id": "devops",
+      "purpose": "Reproducible builds, local containers and infrastructure automation.",
+      "apt_baseline": ["podman", "buildah", "skopeo", "ansible-core"],
+      "optional_review_required": ["Kubernetes client", "Helm", "OpenTofu", "Packer", "Terraform", "Argo CD"]
+    },
+    {
+      "id": "defensive-security",
+      "purpose": "Host review, artifact inspection and defensive triage.",
+      "apt_baseline": ["lynis", "apparmor-utils", "debsums", "gpg", "clamav", "tcpdump"],
+      "optional_review_required": ["YARA", "osquery", "Trivy", "Syft", "Grype", "Zeek", "Suricata", "Volatility 3"]
+    },
+    {
+      "id": "osint-and-evidence",
+      "purpose": "Passive public-source research, metadata inspection and evidence handling.",
+      "apt_baseline": ["sqlite3", "jq", "ripgrep", "poppler-utils", "tesseract-ocr", "libimage-exiftool-perl", "dnsutils", "whois"],
+      "optional_review_required": ["SpiderFoot", "theHarvester", "Amass", "Recon-ng", "Maltego Community Edition"]
+    },
+    {
+      "id": "reverse-engineering",
+      "purpose": "Authorized static analysis, debugging and artifact triage.",
+      "apt_baseline": ["binutils", "file", "gdb", "strace", "ltrace"],
+      "optional_review_required": ["Ghidra", "Rizin", "radare2", "Cutter", "Binwalk", "Frida", "capa"]
+    },
+    {
+      "id": "agent-engineering",
+      "purpose": "Design operator-owned agent identities, task contracts and controlled team composition.",
+      "apt_baseline": ["Rusty CLI"],
+      "optional_review_required": ["Local model runtime adapter", "Tool capability broker", "Sandbox runner", "Task scheduler", "Audit event store"]
+    }
+  ],
+  "integration_rules": {
+    "default_enabled": false,
+    "auto_download": false,
+    "auto_execute": false,
+    "network_access": "explicit-per-task",
+    "license_and_provenance_review": true,
+    "secret_scan_required": true
+  }
+}
