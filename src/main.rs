@@ -88,7 +88,10 @@ fn write_new(path: &str, contents: &str, kind: &str) {
         }
     }
     fs::write(target, contents).unwrap_or_else(|e| fail(&format!("cannot write {kind}: {e}")));
-    println!("Created {}. Review it; nothing was executed.", target.display());
+    println!(
+        "Created {}. Review it; nothing was executed.",
+        target.display()
+    );
 }
 
 fn inspect_sections(path: &str, sections: &[&str], required: &[&str]) {
@@ -124,7 +127,11 @@ fn main() {
             inspect_sections(
                 path,
                 &["[identity]", "[capabilities]", "[policy]", "[execution]"],
-                &["approval_required = true", "privileged = false", "network = false"],
+                &[
+                    "approval_required = true",
+                    "privileged = false",
+                    "network = false",
+                ],
             );
         }
         [cmd, sub, path] if cmd == "swarm" && sub == "init" => {
@@ -134,12 +141,39 @@ fn main() {
             inspect_sections(
                 path,
                 &["[swarm]", "[governance]", "[[members]]"],
-                &["human_approval_required = true", "allow_agent_spawning = false", "network = false"],
+                &[
+                    "human_approval_required = true",
+                    "allow_agent_spawning = false",
+                    "network = false",
+                ],
             );
         }
         _ => {
             usage();
             process::exit(2);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{agent_template, swarm_template};
+
+    #[test]
+    fn agent_template_is_deny_by_default() {
+        let template = agent_template();
+        assert!(template.contains("tools = []"));
+        assert!(template.contains("network = false"));
+        assert!(template.contains("privileged = false"));
+        assert!(template.contains("approval_required = true"));
+    }
+
+    #[test]
+    fn swarm_template_requires_human_governance() {
+        let template = swarm_template();
+        assert!(template.contains("human_approval_required = true"));
+        assert!(template.contains("allow_agent_spawning = false"));
+        assert!(template.contains("shared_secrets = false"));
+        assert!(template.contains("max_parallel_tasks = 1"));
     }
 }
