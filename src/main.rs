@@ -1,3 +1,5 @@
+mod config;
+
 use std::{env, fs, path::Path, process};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -119,19 +121,8 @@ fn write_new(path: &str, contents: &str, kind: &str) {
     );
 }
 
-fn inspect_sections(path: &str, sections: &[&str], required: &[&str]) {
-    let text = fs::read_to_string(path).unwrap_or_else(|e| fail(&format!("cannot read file: {e}")));
-    for section in sections {
-        if !text.lines().any(|line| line.trim() == *section) {
-            fail(&format!("missing required section {section}"));
-        }
-    }
-    for field in required {
-        if !text.contains(field) {
-            fail(&format!("missing required baseline field: {field}"));
-        }
-    }
-    println!("Required sections and baseline fields present. This is a basic text check, not strict TOML validation or a security certification.");
+fn inspect_config(path: &str, kind: config::Kind) {
+    config::inspect(path, kind).unwrap_or_else(|message| fail(&message));
 }
 
 fn main() {
@@ -149,43 +140,19 @@ fn main() {
             write_new(path, agent_template(), "agent profile");
         }
         [cmd, sub, path] if cmd == "agent" && sub == "inspect" => {
-            inspect_sections(
-                path,
-                &["[identity]", "[capabilities]", "[policy]", "[execution]"],
-                &[
-                    "approval_required = true",
-                    "privileged = false",
-                    "network = false",
-                ],
-            );
+            inspect_config(path, config::Kind::Agent);
         }
         [cmd, sub, path] if cmd == "swarm" && sub == "init" => {
             write_new(path, swarm_template(), "swarm composition");
         }
         [cmd, sub, path] if cmd == "swarm" && sub == "inspect" => {
-            inspect_sections(
-                path,
-                &["[swarm]", "[governance]", "[[members]]"],
-                &[
-                    "human_approval_required = true",
-                    "allow_agent_spawning = false",
-                    "network = false",
-                ],
-            );
+            inspect_config(path, config::Kind::Swarm);
         }
         [cmd, sub, path] if cmd == "task" && sub == "init" => {
             write_new(path, task_template(), "task contract");
         }
         [cmd, sub, path] if cmd == "task" && sub == "inspect" => {
-            inspect_sections(
-                path,
-                &["[task]", "[scope]", "[execution]", "[acceptance]"],
-                &[
-                    "network = false",
-                    "human_approval_required = true",
-                    "max_runtime_seconds = 300",
-                ],
-            );
+            inspect_config(path, config::Kind::Task);
         }
         _ => {
             usage();
