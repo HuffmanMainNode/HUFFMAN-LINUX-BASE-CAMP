@@ -68,6 +68,54 @@
       "url": "https://github.com/HuffmanMainNode/Huffman-Reverse-Intelligence",
       "role": "reverse-intelligence-research",
       "integration": "reference-only"
+    },
+    {
+      "name": "OPEN-CAPABILITY-LAB",
+      "url": "https://github.com/HuffmanMainNode/OPEN-CAPABILITY-LAB",
+      "role": "research-workflow-and-capability-validation",
+      "integration": "reference-only"
+    },
+    {
+      "name": "Huffman-Defensive-Intelligence",
+      "url": "https://github.com/HuffmanMainNode/Huffman-Defensive-Intelligence",
+      "role": "local-evidence-normalization-and-journaling",
+      "integration": "reference-only"
+    },
+    {
+      "name": "Open-Intelligence-Exchange",
+      "url": "https://github.com/HuffmanMainNode/Open-Intelligence-Exchange",
+      "role": "signed-agent-identity-and-message-exchange",
+      "integration": "reference-only"
+    },
+    {
+      "name": "Huffman-Cyber-Observatory",
+      "url": "https://github.com/HuffmanMainNode/Huffman-Cyber-Observatory",
+      "role": "defensive-security-and-supply-chain-intelligence",
+      "integration": "reference-only"
+    },
+    {
+      "name": "Huffman-Protocol",
+      "url": "https://github.com/HuffmanMainNode/Huffman-Protocol",
+      "role": "protocol-registry-and-conformance",
+      "integration": "reference-only"
+    },
+    {
+      "name": "ZERG-SAFE-WORKSPACES",
+      "url": "https://github.com/HuffmanMainNode/ZERG-SAFE-WORKSPACES",
+      "role": "contract-scoped-workspace-isolation",
+      "integration": "reference-only"
+    },
+    {
+      "name": "ZERG-WORKER-KIT",
+      "url": "https://github.com/HuffmanMainNode/ZERG-WORKER-KIT",
+      "role": "worker-skill-and-capability-evidence",
+      "integration": "reference-only"
+    },
+    {
+      "name": "ZERG-AGENT-CONTINUITY-CENTER",
+      "url": "https://github.com/HuffmanMainNode/ZERG-AGENT-CONTINUITY-CENTER",
+      "role": "agent-continuity-schemas-and-context",
+      "integration": "reference-only"
     }
   ]
 }
