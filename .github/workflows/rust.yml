@@ -1,4 +1,4 @@
-name: Rust
+name: Rust and installer checks
 on:
   push:
     branches: [main]
@@ -7,13 +7,15 @@ on:
 permissions:
   contents: read
 jobs:
-  test:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Install stable Rust
-        uses: dtolnay/rust-toolchain@stable
-      - name: Format
+      - name: Install distro Rust toolchain
+        run: sudo apt-get update && sudo apt-get install -y cargo rustc rustfmt
+      - name: Rust formatting
         run: cargo fmt --all -- --check
-      - name: Test
-        run: cargo test --locked
+      - name: Rust tests
+        run: cargo test
+      - name: Installer syntax and tests
+        run: bash -n install.sh && bash tests/test_installer.sh
