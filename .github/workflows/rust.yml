@@ -1,27 +1,63 @@
 name: Rust and installer checks
+
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
-  checks:
-    runs-on: ubuntu-latest
+  rust:
+    name: Rusty / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Install distro Rust toolchain
-        run: sudo apt-get update && sudo apt-get install -y cargo rustc rustfmt shellcheck
+      - name: Install Linux Rust toolchain
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y cargo rustc rustfmt
+      - name: Install Windows Rust toolchain
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt
+          rustup default stable
       - name: Rust formatting
         run: cargo fmt --all -- --check
       - name: Rust tests
         run: cargo test --locked
-      - name: Test Rusty CLI workflows
-        run: bash tests/test_rusty_cli.sh
-      - name: Verify local installation package
+      - name: Verify local Rusty installation
         run: cargo install --path . --locked --root "$RUNNER_TEMP/rusty-install"
+      - name: Test Rusty CLI workflows
+        if: runner.os == 'Linux'
+        run: bash tests/test_rusty_cli.sh
+
+  installer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install installer test tools
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
       - name: Installer syntax and tests
         run: bash -n install.sh && bash tests/test_installer.sh && shellcheck install.sh tests/test_installer.sh tests/test_rusty_cli.sh
+
+  manifests:
+    name: Manifest validation / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Validate JSON manifests
-        run: python3 -m json.tool manifests/profiles.json >/dev/null && python3 -m json.tool manifests/ecosystem.json >/dev/null && python3 -m json.tool manifests/tool-catalog.json >/dev/null
+        run: python -m json.tool manifests/profiles.json
+          && python -m json.tool manifests/ecosystem.json
+          && python -m json.tool manifests/tool-catalog.json
