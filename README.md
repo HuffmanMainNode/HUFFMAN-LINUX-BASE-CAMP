@@ -14,13 +14,16 @@ This repository contains a working Ubuntu/Debian package installer, curated tool
 
 ## Quick start
 
+Base Camp is a workstation environment layered on your existing Linux distribution, not a replacement OS image.
+
 ```bash
 git clone https://github.com/HuffmanMainNode/HUFFMAN-LINUX-BASE-CAMP.git
 cd HUFFMAN-LINUX-BASE-CAMP
-bash install.sh --profile rookie --dry-run
+bash get-basecamp.sh --profile rookie --dry-run
+bash get-basecamp.sh --profile rookie
 ```
 
-Review the package plan, then run `bash install.sh --profile rookie` to install. The installer uses configured apt repositories only, asks before changing the system, and does not fetch and execute remote scripts. Choose `developer`, `security`, `research`, or `full` after reviewing the package list.
+The bootstrap verifies the source layout and uses the existing apt installer on Ubuntu/Debian. Choose `developer`, `security`, `research`, or `full` after reviewing the package plan. See [Getting Started](docs/GETTING-STARTED.md) for the one-file download path, unpack-only mode, and troubleshooting.
 
 ## Rusty commands
 

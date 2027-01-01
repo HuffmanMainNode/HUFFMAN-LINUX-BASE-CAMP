@@ -35,9 +35,32 @@ jobs:
         run: cargo test --locked
       - name: Verify local Rusty installation
         run: cargo install --path . --locked
+      - name: Build standalone Rusty binary for installer tests
+        run: cargo build --locked --release
+      - name: Test POSIX standalone installer lifecycle
+        if: runner.os == 'Linux'
+        run: bash tests/test_rusty_install.sh
       - name: Test Rusty CLI workflows
         if: runner.os == 'Linux'
         run: bash tests/test_rusty_cli.sh
+      - name: Test Windows standalone installer lifecycle
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./tests/test_rusty_install.ps1
+      - name: Parse Windows installer entrypoint
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'rusty-install.ps1'), [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
+          if (-not (Test-Path -LiteralPath 'rusty-install.cmd' -PathType Leaf)) {
+            throw 'Windows Command Prompt entrypoint is missing.'
+          }
 
   installer:
     runs-on: ubuntu-latest
@@ -46,7 +69,11 @@ jobs:
       - name: Install installer test tools
         run: sudo apt-get update && sudo apt-get install -y shellcheck
       - name: Installer syntax and tests
-        run: bash -n install.sh && bash tests/test_installer.sh && shellcheck install.sh tests/test_installer.sh tests/test_rusty_cli.sh
+        run: bash -n install.sh get-basecamp.sh tests/test_installer.sh tests/test_bootstrap.sh tests/test_rusty_install.sh && bash tests/test_installer.sh && bash tests/test_bootstrap.sh && shellcheck install.sh get-basecamp.sh tests/test_installer.sh tests/test_bootstrap.sh tests/test_rusty_cli.sh tests/test_rusty_install.sh
+      - name: Clean-install rookie profile on runner
+        run: bash install.sh --profile rookie --yes
+      - name: Verify installed baseline tools
+        run: command -v git && command -v python3 && command -v curl
 
   manifests:
     name: Manifest validation / ${{ matrix.os }}
