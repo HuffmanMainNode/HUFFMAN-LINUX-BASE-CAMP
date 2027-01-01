@@ -22,8 +22,7 @@ if [ "$ACTION" = uninstall ]; then rm -f "$BIN"; echo "Removed $BIN"; exit 0; fi
 OS=$(uname -s); ARCH=$(uname -m)
 case "$OS:$ARCH" in
   Linux:x86_64|Linux:amd64) PLATFORM=linux-x86_64; ARCHIVE=rusty-linux-x86_64.tar.gz; MEMBER=rusty-linux-x86_64 ;;
-  Darwin:arm64|Darwin:aarch64) PLATFORM=macos-aarch64; ARCHIVE=rusty-macos-aarch64.tar.gz; MEMBER=rusty-macos-aarch64 ;;
-  *) echo "Unsupported platform: $OS/$ARCH. No changes made." >&2; exit 1 ;;
+  *) echo "Unsupported platform: $OS/$ARCH. Supported release binaries: Linux x86_64 only." >&2; exit 1 ;;
 esac
 command -v tar >/dev/null 2>&1 || { echo "tar is required." >&2; exit 1; }
 if command -v curl >/dev/null 2>&1; then
