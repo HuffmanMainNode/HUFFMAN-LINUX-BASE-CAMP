@@ -14,19 +14,19 @@ Base Camp is a local-first Linux workstation composed of independently reviewabl
 
 - Ubuntu/Debian apt installer with rookie, developer, security, research and full profiles.
 - Curated package, tool-family and public HuffmanMainNode ecosystem manifests.
-- Rusty commands for help/version/profile list and init/inspect of agent identity, swarm composition and task contract templates.
+- Rusty commands for help/version/profile list and init/inspect of agent identity, swarm composition and task contract templates.\n- Strict validation of Rusty's supported TOML subset: duplicate/unknown field rejection, type checks, required fields, bounded execution budgets, deny-by-default network/privilege/approval settings, and relative-path traversal checks.
 - Refusal to overwrite existing Rusty template files.
 - Linux CI for Rust formatting/tests, CLI flows, local package installation, installer tests and JSON manifest validation.
 
 ## Not implemented yet
 
-Rusty does not execute tasks, schedule agents, call model providers, run sandboxed workers, open network connections, or communicate with other agents. Template inspection currently checks required text and fields; it is not strict TOML parsing or a security boundary. The ecosystem registry is reference-only and does not clone, build, import or execute listed repositories.
+Rusty does not execute tasks, schedule agents, call model providers, run sandboxed workers, open network connections, or communicate with other agents. Template inspection parses only the documented Rusty TOML subset, not all TOML 1.0 features. It rejects duplicate and unknown fields, malformed values, unsafe relative paths, and unsafe network/privilege/approval settings. It is not a full TOML implementation or a security boundary; it does not enforce OS-level access controls. The ecosystem registry is reference-only and does not clone, build, import or execute listed repositories.
 
 ## Future execution architecture
 
 The future runtime should be split into narrow services:
 
-- **Schema and policy layer:** strict, versioned parsing; reject unknown or over-broad fields; resolve operator policy before accepting task intent.
+- **Schema and policy layer:** full TOML 1.0 parsing, versioned schemas/migrations, reject unknown or over-broad fields; resolve operator policy before accepting task intent.
 - **Identity and capability layer:** distinguish human, agent and service principals; authenticate identities; bind capabilities to a specific task, workspace and expiry.
 - **Task and scheduler layer:** validated contracts, dependency graph, idempotency, leases, fair queueing, retries, cancellation and recovery.
 - **Workspace and execution layer:** isolated project workspaces, non-root workers, explicit mounts, no network by default, enforceable resource ceilings and cleanup.
