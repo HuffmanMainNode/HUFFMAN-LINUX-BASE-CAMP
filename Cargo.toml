@@ -1,0 +1,10 @@
+[package]
+name = "rusty-basecamp"
+version = "0.1.0"
+edition = "2021"
+description = "Local-first control-plane foundation for Huffman Linux Base Camp"
+license = "Apache-2.0"
+
+[[bin]]
+name = "rusty"
+path = "src/main.rs"
