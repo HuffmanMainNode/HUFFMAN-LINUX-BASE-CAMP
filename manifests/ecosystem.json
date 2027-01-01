@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "policy": {
+    "visibility": "public-only",
+    "auto_clone": false,
+    "auto_execute": false,
+    "auto_enable": false,
+    "private_repository_access": false,
+    "operator_review_required": true
+  },
+  "projects": [
+    {
+      "name": "HUFFMANMAINNODE-2027",
+      "url": "https://github.com/HuffmanMainNode/HUFFMANMAINNODE-2027",
+      "role": "portfolio-and-campaign-index",
+      "integration": "reference-only"
+    },
+    {
+      "name": "REVERSE-ENGINEER-EVERYTHING",
+      "url": "https://github.com/HuffmanMainNode/REVERSE-ENGINEER-EVERYTHING",
+      "role": "reverse-engineering-research",
+      "integration": "reference-only"
+    },
+    {
+      "name": "OPEN-RESEARCH-GRID",
+      "url": "https://github.com/HuffmanMainNode/OPEN-RESEARCH-GRID",
+      "role": "research-and-validation",
+      "integration": "reference-only"
+    },
+    {
+      "name": "REVERSE-ENGINEERING-TARGETS",
+      "url": "https://github.com/HuffmanMainNode/REVERSE-ENGINEERING-TARGETS",
+      "role": "authorized-target-registry",
+      "integration": "reference-only"
+    },
+    {
+      "name": "OPEN-DISTRIBUTED-AGENT-FABRIC",
+      "url": "https://github.com/HuffmanMainNode/OPEN-DISTRIBUTED-AGENT-FABRIC",
+      "role": "distributed-agent-architecture",
+      "integration": "reference-only"
+    },
+    {
+      "name": "ZERG-HIVE-CORE",
+      "url": "https://github.com/HuffmanMainNode/ZERG-HIVE-CORE",
+      "role": "agent-team-core",
+      "integration": "reference-only"
+    },
+    {
+      "name": "ZERG-TASK-CONTRACTS",
+      "url": "https://github.com/HuffmanMainNode/ZERG-TASK-CONTRACTS",
+      "role": "task-contracts",
+      "integration": "reference-only"
+    },
+    {
+      "name": "ZERG-RESOURCE-GOVERNOR",
+      "url": "https://github.com/HuffmanMainNode/ZERG-RESOURCE-GOVERNOR",
+      "role": "resource-governance",
+      "integration": "reference-only"
+    },
+    {
+      "name": "ZERG-OBSERVATORY",
+      "url": "https://github.com/HuffmanMainNode/ZERG-OBSERVATORY",
+      "role": "observability",
+      "integration": "reference-only"
+    },
+    {
+      "name": "Huffman-Reverse-Intelligence",
+      "url": "https://github.com/HuffmanMainNode/Huffman-Reverse-Intelligence",
+      "role": "reverse-intelligence-research",
+      "integration": "reference-only"
+    }
+  ]
+}
