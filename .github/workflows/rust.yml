@@ -35,9 +35,18 @@ jobs:
         run: cargo test --locked
       - name: Verify local Rusty installation
         run: cargo install --path . --locked
+      - name: Build standalone Rusty binary for installer tests
+        run: cargo build --locked --release
+      - name: Test POSIX standalone installer lifecycle
+        if: runner.os == 'Linux'
+        run: bash tests/test_rusty_install.sh
       - name: Test Rusty CLI workflows
         if: runner.os == 'Linux'
         run: bash tests/test_rusty_cli.sh
+      - name: Test Windows standalone installer lifecycle
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./tests/test_rusty_install.ps1
       - name: Parse Windows installer entrypoint
         if: runner.os == 'Windows'
         shell: pwsh
