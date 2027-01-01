@@ -1,4 +1,3 @@
-#[rustfmt::skip]
 mod config;
 
 use std::{env, fs, path::Path, process};
