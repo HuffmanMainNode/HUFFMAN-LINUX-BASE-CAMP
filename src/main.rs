@@ -5,13 +5,10 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 fn usage() {
     println!("rusty {VERSION} — Huffman Linux Base Camp");
     println!("\nUSAGE:");
-    println!("  rusty help");
-    println!("  rusty version");
-    println!("  rusty profile list");
-    println!("  rusty agent init <path>");
-    println!("  rusty agent inspect <path>");
-    println!("  rusty swarm init <path>");
-    println!("  rusty swarm inspect <path>");
+    println!("  rusty help | version | profile list");
+    println!("  rusty agent init <path> | inspect <path>");
+    println!("  rusty swarm init <path> | inspect <path>");
+    println!("  rusty task init <path> | inspect <path>");
     println!("\nRusty creates local configuration only. It does not launch agents or connect to a network.");
 }
 
@@ -68,6 +65,34 @@ role = "implementer"
 [[members]]
 agent_profile = "./agents/reviewer.toml"
 role = "reviewer"
+"#
+}
+
+fn task_template() -> &'static str {
+    r#"# Task contract. This file does not execute the task.
+[task]
+id = "task-001"
+title = "Describe one bounded task"
+objective = "State the expected outcome and why it is needed."
+status = "draft"
+
+[scope]
+workspace = "./workspace"
+allowed_paths = ["./workspace"]
+denied_paths = ["~/.ssh", "~/.config", "/etc", "/root"]
+authorized_targets = []
+network = false
+
+[execution]
+assigned_agent = "example-researcher"
+allowed_tools = []
+max_runtime_seconds = 300
+max_output_bytes = 1048576
+human_approval_required = true
+
+[acceptance]
+checks = ["List concrete tests or evidence required for completion."]
+deliverables = ["Describe expected files or reports."]
 "#
 }
 
@@ -148,6 +173,20 @@ fn main() {
                 ],
             );
         }
+        [cmd, sub, path] if cmd == "task" && sub == "init" => {
+            write_new(path, task_template(), "task contract");
+        }
+        [cmd, sub, path] if cmd == "task" && sub == "inspect" => {
+            inspect_sections(
+                path,
+                &["[task]", "[scope]", "[execution]", "[acceptance]"],
+                &[
+                    "network = false",
+                    "human_approval_required = true",
+                    "max_runtime_seconds = 300",
+                ],
+            );
+        }
         _ => {
             usage();
             process::exit(2);
@@ -157,7 +196,7 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use super::{agent_template, swarm_template};
+    use super::{agent_template, swarm_template, task_template};
 
     #[test]
     fn agent_template_is_deny_by_default() {
@@ -175,5 +214,13 @@ mod tests {
         assert!(template.contains("allow_agent_spawning = false"));
         assert!(template.contains("shared_secrets = false"));
         assert!(template.contains("max_parallel_tasks = 1"));
+    }
+
+    #[test]
+    fn task_template_is_scoped_and_approval_gated() {
+        let template = task_template();
+        assert!(template.contains("network = false"));
+        assert!(template.contains("human_approval_required = true"));
+        assert!(template.contains("allowed_paths = [\"./workspace\"]"));
     }
 }
