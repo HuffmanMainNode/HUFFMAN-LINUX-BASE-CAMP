@@ -4,10 +4,9 @@ Base Camp is a workstation environment installed on top of an existing Linux dis
 
 ## Easiest path from a Linux terminal
 
-If you already downloaded and extracted this repository:
+Open a terminal in the extracted repository folder (the folder containing `README.md` and `install.sh`), then run:
 
 ```bash
-cd HUFFMAN-LINUX-BASE-CAMP
 bash get-basecamp.sh --profile rookie --dry-run
 bash get-basecamp.sh --profile rookie
 ```
@@ -23,6 +22,8 @@ bash get-basecamp.sh --profile rookie
 ```
 
 The bootstrap downloads the complete source tree into `~/HuffmanBaseCamp` using Git when available, or a GitHub source archive otherwise. It checks the expected project files and rejects unsafe archive paths. It will not overwrite an existing destination.
+
+The GitHub source archive is fetched over HTTPS and checked for expected project files and unsafe paths. A separate signed source-archive attestation is not yet published; do not treat this bootstrap as a cryptographic publisher-signature check.
 
 ## Unpack only
 
