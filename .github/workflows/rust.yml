@@ -38,6 +38,20 @@ jobs:
       - name: Test Rusty CLI workflows
         if: runner.os == 'Linux'
         run: bash tests/test_rusty_cli.sh
+      - name: Parse Windows installer entrypoint
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path 'rusty-install.ps1'), [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
+          if (-not (Test-Path -LiteralPath 'rusty-install.cmd' -PathType Leaf)) {
+            throw 'Windows Command Prompt entrypoint is missing.'
+          }
 
   installer:
     runs-on: ubuntu-latest
