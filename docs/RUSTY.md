@@ -1,32 +1,26 @@
 # Rusty
 
-Rusty is the Rust-based local control-plane foundation for Base Camp.
+Rusty is the Rust-based local command-line foundation for Base Camp.
 
-## What ships now
+## Implemented commands
 
-The first CLI provides:
-- version and help output;
-- a list of Base Camp installer profiles;
-- creation of a non-executable agent identity template;
-- basic inspection of required template sections and baseline safety fields.
+```bash
+cargo run -- version
+cargo run -- profile list
+cargo run -- agent init agents/researcher.toml
+cargo run -- agent inspect agents/researcher.toml
+cargo run -- swarm init teams/local-team.toml
+cargo run -- swarm inspect teams/local-team.toml
+```
 
-It does **not** schedule agents, run arbitrary tools, create a swarm, call an AI provider, or open network listeners. Those capabilities must not be advertised as implemented.
+The init commands refuse to overwrite existing files. They create descriptive TOML starter configurations only. Inspect performs basic required-section and safety-field text checks; it is not a strict TOML parser. These commands do not launch agents, schedule work, invoke models, or open network connections.
 
-## Agent identity model
+## Swarm composition
 
-An identity file is descriptive configuration, not executable authority. A future runtime must separately validate a signed/approved task contract, resolve capabilities against a local allowlist, enforce resource limits, isolate execution, record an auditable event trail, and require approval for sensitive actions.
+A swarm file describes a small operator-owned team: member profile paths, roles, a workspace boundary, maximum agent count, parallel task budget, and governance defaults. The initial template disables network access, agent spawning, shared secrets and agent-to-agent permissions. Human approval is required.
 
-The starter profile defaults to no tools, no network, workspace-only filesystem scope, no privilege, and approval required. Editing text in an identity file must never silently grant a capability.
+This is a design scaffold, not a running multi-agent system. Runtime orchestration is gated on schema validation, task contracts, sandboxing, capability mediation, cancellation, resource budgets and audit tests.
 
-## Planned runtime gates
+## Trust and provider independence
 
-1. Strict TOML schema validation and versioned migrations.
-2. Task-contract engine with explicit scope and acceptance criteria.
-3. Capability broker with deny-by-default policy.
-4. OS-level sandbox integration and resource limits.
-5. Local event log with secret redaction and retention controls.
-6. Human review and handoff protocol.
-7. Optional model-provider adapters with explicit disclosure and opt-in.
-8. Multi-agent scheduling only after isolation, cancellation, budget and audit tests pass.
-
-No remote control plane or cross-installation network is part of the default architecture.
+Rusty does not require ChatGPT or any single AI provider. Provider integrations are not currently shipped. Future model adapters must be optional, user-configured, disclose data flows and costs, and operate behind the same capability policy.
