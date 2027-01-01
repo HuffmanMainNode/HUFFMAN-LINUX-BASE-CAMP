@@ -6,7 +6,7 @@ Base Camp is a local-first Linux terminal environment. Its Rust control plane, *
 
 ## Current engineering status
 
-This repository contains a working Ubuntu/Debian package installer and an early Rusty CLI. Rusty can generate and inspect agent identity and swarm-composition templates. It does **not** yet schedule or execute agents, invoke AI models, provide sandboxed workers, or create live swarm communication. Those are explicit next engineering milestones, not shipped features.
+This repository contains a working Ubuntu/Debian package installer, curated tool manifests, and an early Rusty CLI. Rusty can generate and inspect agent identity and swarm-composition templates. It does **not** yet schedule or execute agents, invoke AI models, provide sandboxed workers, or create live swarm communication. Those are explicit next engineering milestones, not shipped features.
 
 ## Quick start
 
@@ -16,11 +16,11 @@ cd HUFFMAN-LINUX-BASE-CAMP
 bash install.sh --profile rookie --dry-run
 ```
 
-Review the package plan, then run `bash install.sh --profile rookie` to install. The installer uses configured apt repositories only, asks before changing the system, and does not fetch and execute remote scripts.
+Review the package plan, then run `bash install.sh --profile rookie` to install. The installer uses configured apt repositories only, asks before changing the system, and does not fetch and execute remote scripts. Choose `developer`, `security`, `research`, or `full` after reviewing the package list.
 
 ## Rusty commands
 
-Install Rust using your distribution package manager, then:
+The developer and full profiles include the distro Rust toolchain. Then:
 
 ```bash
 cargo run -- version
@@ -33,17 +33,17 @@ cargo run -- swarm inspect teams/local-team.toml
 
 These commands create and inspect local configuration only. The inspect command currently performs basic text checks, not strict TOML validation. No agents are launched.
 
-## Installer profiles
+## Workstation profiles
 
-| Profile | Purpose |
+| Profile | Main contents |
 |---|---|
-| rookie | Git, Python, shell basics and guided first steps |
-| developer | Compilers, build tools, GitHub CLI and quality tooling |
-| security | Defensive auditing and shell/dependency quality foundations |
-| research | Data handling and passive OSINT workflow |
-| full | Combined supported package groups; review before installing |
+| rookie | Git, Python, virtual environments and core build tools |
+| developer | Rust, C/C++ build/debug, Git, Python, rootless container tooling and Ansible |
+| security | Defensive host review, package integrity, malware scanning and packet inspection |
+| research | SQLite, JSON, PDF/OCR, metadata, DNS and WHOIS tools |
+| full | Combined supported package groups; review the full list before installing |
 
-Package availability varies by distribution. Unavailable packages are reported rather than silently adding third-party repositories.
+Package availability varies by distribution. Unavailable packages are reported rather than silently adding third-party repositories. Tools are installed, not automatically configured or run. Installing a tool does not authorize testing a system.
 
 ## Agent and swarm design
 
