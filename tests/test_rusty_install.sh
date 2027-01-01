@@ -37,6 +37,7 @@ PATH="$TMP/mock-bin:$PATH" sh "$ROOT/rusty-install.sh" --install-dir "$TMP/insta
 [[ -x "$TMP/install/rusty.previous" ]]
 sh "$ROOT/rusty-install.sh" --install-dir "$TMP/install" --rollback
 "$TMP/install/rusty" version
+PATH="$TMP/mock-bin:$PATH" sh "$ROOT/rusty-install.sh" --install-dir "$TMP/install"
 sh "$ROOT/rusty-install.sh" --install-dir "$TMP/install" --uninstall
 [[ ! -e "$TMP/install/rusty" && -x "$TMP/install/rusty.previous" ]]
 echo "Rusty POSIX install/upgrade/rollback/uninstall tests passed"
