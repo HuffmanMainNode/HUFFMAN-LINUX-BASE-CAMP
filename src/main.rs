@@ -10,13 +10,13 @@ fn usage() {
     println!("  rusty profile list");
     println!("  rusty agent init <path>");
     println!("  rusty agent inspect <path>");
-    println!("\nRusty is a local-first foundation. It does not launch agents or connect to a network.");
+    println!("  rusty swarm init <path>");
+    println!("  rusty swarm inspect <path>");
+    println!("\nRusty creates local configuration only. It does not launch agents or connect to a network.");
 }
 
-fn template() -> &'static str {
-    r#"# Rusty agent identity template.
-# This file describes an agent; it does not grant permissions or execute code.
-
+fn agent_template() -> &'static str {
+    r#"# Descriptive agent identity; no authority is granted by this file.
 [identity]
 id = "example-researcher"
 display_name = "Example Researcher"
@@ -38,12 +38,72 @@ denied_actions = ["credential-theft", "phishing", "malware", "persistence", "eva
 max_tasks = 1
 max_runtime_seconds = 300
 max_output_bytes = 1048576
-"# 
+"#
+}
+
+fn swarm_template() -> &'static str {
+    r#"# Composition plan only. No workers are launched by this file.
+[swarm]
+id = "my-local-team"
+description = "A small, operator-owned team for one project."
+max_agents = 3
+max_parallel_tasks = 1
+network = false
+
+[governance]
+human_approval_required = true
+allow_agent_spawning = false
+allow_agent_to_agent_permissions = false
+shared_secrets = false
+workspace_scope = "./workspace"
+
+[[members]]
+agent_profile = "./agents/planner.toml"
+role = "planner"
+
+[[members]]
+agent_profile = "./agents/implementer.toml"
+role = "implementer"
+
+[[members]]
+agent_profile = "./agents/reviewer.toml"
+role = "reviewer"
+"#
 }
 
 fn fail(message: &str) -> ! {
     eprintln!("rusty: {message}");
     process::exit(2);
+}
+
+fn write_new(path: &str, contents: &str, kind: &str) {
+    let target = Path::new(path);
+    if target.exists() {
+        fail("refusing to overwrite an existing file");
+    }
+    if let Some(parent) = target.parent() {
+        if !parent.as_os_str().is_empty() {
+            fs::create_dir_all(parent)
+                .unwrap_or_else(|e| fail(&format!("cannot create parent directory: {e}")));
+        }
+    }
+    fs::write(target, contents).unwrap_or_else(|e| fail(&format!("cannot write {kind}: {e}")));
+    println!("Created {}. Review it; nothing was executed.", target.display());
+}
+
+fn inspect_sections(path: &str, sections: &[&str], required: &[&str]) {
+    let text = fs::read_to_string(path).unwrap_or_else(|e| fail(&format!("cannot read file: {e}")));
+    for section in sections {
+        if !text.lines().any(|line| line.trim() == *section) {
+            fail(&format!("missing required section {section}"));
+        }
+    }
+    for field in required {
+        if !text.contains(field) {
+            fail(&format!("missing required baseline field: {field}"));
+        }
+    }
+    println!("Required sections and baseline fields present. This is a basic text check, not strict TOML validation or a security certification.");
 }
 
 fn main() {
@@ -58,32 +118,24 @@ fn main() {
             println!("rookie\ndeveloper\nsecurity\nresearch\nfull");
         }
         [cmd, sub, path] if cmd == "agent" && sub == "init" => {
-            let target = Path::new(path);
-            if target.exists() {
-                fail("refusing to overwrite an existing file");
-            }
-            if let Some(parent) = target.parent() {
-                if !parent.as_os_str().is_empty() {
-                    fs::create_dir_all(parent).unwrap_or_else(|e| fail(&format!("cannot create parent directory: {e}")));
-                }
-            }
-            fs::write(target, template()).unwrap_or_else(|e| fail(&format!("cannot write template: {e}")));
-            println!("Created {}. Review it; no agent was started.", target.display());
+            write_new(path, agent_template(), "agent profile");
         }
         [cmd, sub, path] if cmd == "agent" && sub == "inspect" => {
-            let text = fs::read_to_string(path).unwrap_or_else(|e| fail(&format!("cannot read file: {e}")));
-            for required in ["[identity]", "[capabilities]", "[policy]", "[execution]"] {
-                if !text.lines().any(|line| line.trim() == required) {
-                    fail(&format!("missing required section {required}"));
-                }
-            }
-            if !text.contains("approval_required = true") {
-                fail("approval_required must be true in the starter policy");
-            }
-            if !text.contains("privileged = false") {
-                fail("privileged must be false in the starter policy");
-            }
-            println!("Structure and baseline safety fields present. This is not a full TOML parser or security certification.");
+            inspect_sections(
+                path,
+                &["[identity]", "[capabilities]", "[policy]", "[execution]"],
+                &["approval_required = true", "privileged = false", "network = false"],
+            );
+        }
+        [cmd, sub, path] if cmd == "swarm" && sub == "init" => {
+            write_new(path, swarm_template(), "swarm composition");
+        }
+        [cmd, sub, path] if cmd == "swarm" && sub == "inspect" => {
+            inspect_sections(
+                path,
+                &["[swarm]", "[governance]", "[[members]]"],
+                &["human_approval_required = true", "allow_agent_spawning = false", "network = false"],
+            );
         }
         _ => {
             usage();
