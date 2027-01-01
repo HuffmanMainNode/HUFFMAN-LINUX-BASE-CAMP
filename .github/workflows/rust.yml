@@ -34,7 +34,7 @@ jobs:
       - name: Rust tests
         run: cargo test --locked
       - name: Verify local Rusty installation
-        run: cargo install --path . --locked --root "$RUNNER_TEMP/rusty-install"
+        run: cargo install --path . --locked
       - name: Test Rusty CLI workflows
         if: runner.os == 'Linux'
         run: bash tests/test_rusty_cli.sh
@@ -58,6 +58,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Validate JSON manifests
-        run: python -m json.tool manifests/profiles.json
-          && python -m json.tool manifests/ecosystem.json
-          && python -m json.tool manifests/tool-catalog.json
+        run: |
+          python -m json.tool manifests/profiles.json >/dev/null
+          python -m json.tool manifests/ecosystem.json >/dev/null
+          python -m json.tool manifests/tool-catalog.json >/dev/null
