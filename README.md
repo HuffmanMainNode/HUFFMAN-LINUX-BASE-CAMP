@@ -6,7 +6,7 @@ Base Camp is a local-first Linux terminal environment. Its Rust control plane, *
 
 ## Current engineering status
 
-This repository is an early, tested foundation—not yet a complete workstation distribution. The current installer targets Ubuntu/Debian-family systems and provides package profiles, dry-run planning, and explicit installation. Rusty’s executable orchestration runtime, agent sandboxing, tool adapters, and swarm scheduler are planned engineering milestones, not shipped features. Do not mistake the roadmap for implemented functionality.
+This repository contains a working Ubuntu/Debian package installer and an early Rusty CLI. Rusty can generate and inspect agent identity and swarm-composition templates. It does **not** yet schedule or execute agents, invoke AI models, provide sandboxed workers, or create live swarm communication. Those are explicit next engineering milestones, not shipped features.
 
 ## Quick start
 
@@ -16,36 +16,44 @@ cd HUFFMAN-LINUX-BASE-CAMP
 bash install.sh --profile rookie --dry-run
 ```
 
-Review the package plan, then run `bash install.sh --profile rookie` to install. The installer uses the distribution package manager and asks before changing the system. It does not fetch and execute remote scripts.
+Review the package plan, then run `bash install.sh --profile rookie` to install. The installer uses configured apt repositories only, asks before changing the system, and does not fetch and execute remote scripts.
 
-## Profiles
+## Rusty commands
+
+Install Rust using your distribution package manager, then:
+
+```bash
+cargo run -- version
+cargo run -- profile list
+cargo run -- agent init agents/researcher.toml
+cargo run -- agent inspect agents/researcher.toml
+cargo run -- swarm init teams/local-team.toml
+cargo run -- swarm inspect teams/local-team.toml
+```
+
+These commands create and inspect local configuration only. The inspect command currently performs basic text checks, not strict TOML validation. No agents are launched.
+
+## Installer profiles
 
 | Profile | Purpose |
 |---|---|
 | rookie | Git, Python, shell basics and guided first steps |
 | developer | Compilers, build tools, GitHub CLI and quality tooling |
-| security | Defensive auditing, secret scanning and SBOM utilities |
+| security | Defensive auditing and shell/dependency quality foundations |
 | research | Data handling and passive OSINT workflow |
 | full | Combined supported package groups; review before installing |
 
 Package availability varies by distribution. Unavailable packages are reported rather than silently adding third-party repositories.
 
-## Rusty design
+## Agent and swarm design
 
-Rusty is intended as a local control plane, not a hosted agent service. The planned architecture separates:
+Rusty provides starter identity and team-composition templates. Users can author names, roles, purposes, member profile paths, workspace boundaries, and resource budgets. The starter swarm defaults to no network, no agent spawning, no shared secrets, no agent-to-agent permissions, and human approval required.
 
-- **Identity:** user-authored agent name, role, purpose, capabilities and boundaries.
-- **Task contracts:** objective, inputs, allowed tools, scope, outputs, deadlines and acceptance tests.
-- **Execution adapters:** explicit, locally configured tools; no hidden remote shell.
-- **Orchestration:** small user-defined teams, queues, handoffs, review gates and resource budgets.
-- **Observability:** local event logs with redaction and retention controls.
-- **Policy:** deny-by-default permissions, per-action approval and auditable decisions.
-
-No default swarm membership, telemetry, listening service, background upload, credential harvesting, or remote control. Agents do not gain permissions merely by being created. External AI providers are optional adapters and are not bundled as a dependency; provider data flows and costs must be disclosed before activation.
+The future execution runtime must add strict schema validation, task contracts, capability mediation, OS-level isolation, cancellation, resource limits, auditable handoffs, and tests before it can be called a functioning swarm. Rusty is provider-independent; no ChatGPT dependency is included.
 
 ## Public HuffmanMainNode ecosystem
 
-These are separately maintained public projects. Base Camp links to them as source projects; it does not silently vendor, execute, or trust their code.
+The public project registry is in [manifests/ecosystem.json](manifests/ecosystem.json). Entries are reference-only: Base Camp does not automatically clone, build, execute, or trust them. Each project requires independent license, dependency, provenance, secret and security review before integration.
 
 - [HUFFMANMAINNODE-2027](https://github.com/HuffmanMainNode/HUFFMANMAINNODE-2027)
 - [REVERSE-ENGINEER-EVERYTHING](https://github.com/HuffmanMainNode/REVERSE-ENGINEER-EVERYTHING)
@@ -58,23 +66,24 @@ These are separately maintained public projects. Base Camp links to them as sour
 - [ZERG-OBSERVATORY](https://github.com/HuffmanMainNode/ZERG-OBSERVATORY)
 - [Huffman-Reverse-Intelligence](https://github.com/HuffmanMainNode/Huffman-Reverse-Intelligence)
 
-Each source repository must pass an independent license, dependency, secret, provenance and security review before an adapter or component is enabled. Private repositories are never queried or included.
+Private repositories and credentials are out of scope.
 
 ## Security boundaries
 
-- Passive public-source research by default; active testing requires explicit authorization and scope.
+- No telemetry, background upload, default network listener, remote shell, or automatic swarm join.
+- No root-running agents; privileged package installation is a separate operator-confirmed step.
+- No credentials in source control, logs, task prompts or generated reports.
+- Passive public-source research by default; active testing requires documented authorization and scope.
 - No credential theft, phishing, malware deployment, persistence, evasion, destructive actions or unauthorized access workflows.
-- No root-running agents. Privileged package installation is a separate operator-confirmed step.
-- No default network listener or inter-installation communication.
 - Containers are not represented as equivalent to hardened virtual machines.
 
 ## Documentation
 
-See [Installation](docs/INSTALLATION.md), [Architecture](docs/ARCHITECTURE.md), [Security model](docs/SECURITY-MODEL.md), [Tool catalog](docs/TOOL-CATALOG.md), [Rookie guide](docs/ROOKIE-GUIDE.md), [Expert guide](docs/EXPERT-GUIDE.md), [Roadmap](ROADMAP.md), [Contributing](CONTRIBUTING.md), and [Security reporting](SECURITY.md).
+See [Installation](docs/INSTALLATION.md), [Architecture](docs/ARCHITECTURE.md), [Security model](docs/SECURITY-MODEL.md), [Rusty](docs/RUSTY.md), [Tool catalog](docs/TOOL-CATALOG.md), [Rookie guide](docs/ROOKIE-GUIDE.md), [Expert guide](docs/EXPERT-GUIDE.md), [Roadmap](ROADMAP.md), [Contributing](CONTRIBUTING.md), and [Security reporting](SECURITY.md).
 
 ## Release standard
 
-A passing local test is not a penetration test or independent audit. No military-grade, state-level, or certification claim is made. Public releases require clean-install and upgrade/rollback tests, dependency and license review, secret scanning, SBOM generation, reproducible build evidence, and documented threat-model review.
+A passing unit test is not a penetration test or independent security audit. No military-grade, state-level, or certification claim is made. Public releases require clean-install and upgrade/rollback tests, dependency and license review, secret scanning, SBOM generation, reproducible build evidence, and documented threat-model review.
 
 ## License
 
