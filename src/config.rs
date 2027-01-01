@@ -641,11 +641,11 @@ deliverables = ["Report."]
 
     #[test]
     fn rejects_windows_style_paths_on_every_platform() {
-        let backslash = VALID_TASK.replace("./workspace", r"..\outside");
+        let backslash = VALID_TASK.replace("./workspace", r"..\\outside");
         assert!(validate_text(&backslash, Kind::Task)
             .unwrap_err()
             .contains("safe relative path"));
-        let drive = VALID_TASK.replace("./workspace", r"C:\Windows");
+        let drive = VALID_TASK.replace("./workspace", r"C:\\Windows");
         assert!(validate_text(&drive, Kind::Task)
             .unwrap_err()
             .contains("safe relative path"));
