@@ -35,6 +35,10 @@ cargo run -- swarm init teams/local-team.toml
 cargo run -- swarm inspect teams/local-team.toml
 cargo run -- task init tasks/research-task.toml
 cargo run -- task inspect tasks/research-task.toml
+
+# Optional: export the validated Rusty task to the ZERG JSON contract format
+# (install ZERG-TASK-CONTRACTS separately; no Python runtime is bundled into Rusty)
+zerg-contract import-rusty tasks/research-task.toml --output tasks/research-task.contract.json
 ```
 
 These commands create and inspect local configuration only. Inspect validates Rusty's supported TOML subset, rejects unknown/duplicate fields, enforces typed fields and bounded budgets, and refuses unsafe path scope. It is configuration validation only; no agents are launched.
