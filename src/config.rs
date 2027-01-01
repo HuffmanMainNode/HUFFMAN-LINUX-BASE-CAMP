@@ -302,7 +302,10 @@ fn validate_agent(document: &Document) -> Result<(), String> {
         &["tools", "network", "filesystem_scope", "privileged"],
     )?;
     strings(capabilities, "tools", "capabilities")?;
-    string(capabilities, "filesystem_scope", "capabilities")?;
+    let filesystem_scope = string(capabilities, "filesystem_scope", "capabilities")?;
+    if filesystem_scope != "workspace-only" {
+        return Err(error("filesystem_scope must be workspace-only"));
+    }
     if boolean(capabilities, "network", "capabilities")?
         || boolean(capabilities, "privileged", "capabilities")?
     {
@@ -421,8 +424,14 @@ fn validate_task(document: &Document) -> Result<(), String> {
         return Err(error("workspace must be a safe relative path without parent traversal"));
     }
     let allowed = strings(scope, "allowed_paths", "scope")?;
-    if allowed.is_empty() || allowed.iter().any(|path| !safe_relative_path(path)) {
-        return Err(error("allowed_paths must contain safe relative paths only"));
+    if allowed.is_empty()
+        || allowed.iter().any(|path| {
+            !safe_relative_path(path) || !Path::new(path).starts_with(Path::new(&workspace))
+        })
+    {
+        return Err(error(
+            "allowed_paths must remain inside workspace and contain safe relative paths only",
+        ));
     }
     strings(scope, "denied_paths", "scope")?;
     strings(scope, "authorized_targets", "scope")?;
