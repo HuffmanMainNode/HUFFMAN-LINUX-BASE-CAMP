@@ -1,13 +1,41 @@
 # Architecture
 
-Base Camp is organized as independent layers:
+Base Camp is a local-first Linux workstation composed of independently reviewable layers:
 
-1. Distribution packages provide the host toolchain.
-2. Rusty provides local commands and, in later releases, policy-controlled orchestration.
-3. Agent profiles describe identities; task contracts describe individual work.
-4. Capability adapters expose only explicitly enabled local tools.
-5. Optional integrations are separately configured and disabled by default.
+1. Distribution packages provide the host toolchain and selected utilities.
+2. Rusty is the Rust CLI and intended future control plane.
+3. Agent identity profiles describe roles, purpose, candidate tools and boundaries.
+4. Swarm composition files describe team membership, governance and resource budgets.
+5. Task contracts describe one bounded objective, scope, tools, approval and acceptance criteria.
+6. Future capability adapters mediate tools and external services under explicit policy.
+7. Future execution services provide scheduling, isolated workspaces, resource control, event logging and optional communication.
 
-The initial Rusty CLI is deliberately non-executing: it can create and inspect an agent profile template. No task scheduler, AI provider, agent execution runtime, remote listener, or multi-agent transport is shipped yet.
+## Implemented now
 
-Future runtime components must be isolated behind interfaces and tested independently. The user workstation remains authoritative; no central service is required.
+- Ubuntu/Debian apt installer with rookie, developer, security, research and full profiles.
+- Curated package, tool-family and public HuffmanMainNode ecosystem manifests.
+- Rusty commands for help/version/profile list and init/inspect of agent identity, swarm composition and task contract templates.
+- Refusal to overwrite existing Rusty template files.
+- Linux CI for Rust formatting/tests, CLI flows, local package installation, installer tests and JSON manifest validation.
+
+## Not implemented yet
+
+Rusty does not execute tasks, schedule agents, call model providers, run sandboxed workers, open network connections, or communicate with other agents. Template inspection currently checks required text and fields; it is not strict TOML parsing or a security boundary. The ecosystem registry is reference-only and does not clone, build, import or execute listed repositories.
+
+## Future execution architecture
+
+The future runtime should be split into narrow services:
+
+- **Schema and policy layer:** strict, versioned parsing; reject unknown or over-broad fields; resolve operator policy before accepting task intent.
+- **Identity and capability layer:** distinguish human, agent and service principals; authenticate identities; bind capabilities to a specific task, workspace and expiry.
+- **Task and scheduler layer:** validated contracts, dependency graph, idempotency, leases, fair queueing, retries, cancellation and recovery.
+- **Workspace and execution layer:** isolated project workspaces, non-root workers, explicit mounts, no network by default, enforceable resource ceilings and cleanup.
+- **Communication layer:** versioned messages, authenticated sender, replay controls, correlation IDs, bounded payloads and explicit approval state.
+- **Observability layer:** append-only events, redaction, provenance, evidence references and export controls.
+- **Provider adapter layer:** optional user-configured local or remote model providers; explicit disclosure of what context leaves the machine, provider identity and potential cost.
+
+## Reuse existing campaign components
+
+Before implementing a new subsystem, inspect current contracts and licenses in ZERG-TASK-CONTRACTS, ZERG-HIVE-CORE, ZERG-RESOURCE-GOVERNOR, ZERG-SAFE-WORKSPACES, ZERG-WORKER-KIT, ZERG-AGENT-CONTINUITY-CENTER, ZERG-OBSERVATORY, Open-Intelligence-Exchange and Huffman-Protocol. Integrate through versioned adapters only after compatibility and security review. Do not duplicate a protocol or claim integration before code and tests demonstrate it.
+
+See [Ecosystem map](ECOSYSTEM-MAP.md), [Rusty](RUSTY.md), [Agent communication](AGENT-COMMUNICATION.md) and [Security model](SECURITY-MODEL.md).
