@@ -184,7 +184,10 @@ fn parse_document(input: &str, kind: Kind) -> Result<Document, String> {
         }
 
         let Some((key, raw_value)) = line.split_once('=') else {
-            return Err(error(format!("line {}: expected key = value", line_number + 1)));
+            return Err(error(format!(
+                "line {}: expected key = value",
+                line_number + 1
+            )));
         };
         let key = key.trim();
         if key.is_empty()
@@ -306,14 +309,20 @@ fn safe_relative_path(value: &str) -> bool {
 }
 
 fn validate_agent(document: &Document) -> Result<(), String> {
-    if document.sections.keys().any(|name| {
-        !["identity", "capabilities", "policy", "execution"].contains(&name.as_str())
-    }) || !document.members.is_empty()
+    if document
+        .sections
+        .keys()
+        .any(|name| !["identity", "capabilities", "policy", "execution"].contains(&name.as_str()))
+        || !document.members.is_empty()
     {
         return Err(error("agent profile contains an unsupported table"));
     }
     let identity = table(document, "identity")?;
-    allowed_keys("identity", identity, &["id", "display_name", "role", "purpose"])?;
+    allowed_keys(
+        "identity",
+        identity,
+        &["id", "display_name", "role", "purpose"],
+    )?;
     for key in ["id", "display_name", "role", "purpose"] {
         string(identity, key, "identity")?;
     }
@@ -338,7 +347,11 @@ fn validate_agent(document: &Document) -> Result<(), String> {
     }
 
     let policy = table(document, "policy")?;
-    allowed_keys("policy", policy, &["approval_required", "allowed_targets", "denied_actions"])?;
+    allowed_keys(
+        "policy",
+        policy,
+        &["approval_required", "allowed_targets", "denied_actions"],
+    )?;
     if !boolean(policy, "approval_required", "policy")? {
         return Err(error("human approval must remain enabled"));
     }
@@ -355,7 +368,9 @@ fn validate_agent(document: &Document) -> Result<(), String> {
         || integer(execution, "max_runtime_seconds", "execution")? > MAX_RUNTIME_SECONDS
         || integer(execution, "max_output_bytes", "execution")? > MAX_OUTPUT_BYTES
     {
-        return Err(error("agent execution budget exceeds the supported safe bounds"));
+        return Err(error(
+            "agent execution budget exceeds the supported safe bounds",
+        ));
     }
     Ok(())
 }
@@ -372,7 +387,13 @@ fn validate_swarm(document: &Document) -> Result<(), String> {
     allowed_keys(
         "swarm",
         swarm,
-        &["id", "description", "max_agents", "max_parallel_tasks", "network"],
+        &[
+            "id",
+            "description",
+            "max_agents",
+            "max_parallel_tasks",
+            "network",
+        ],
     )?;
     string(swarm, "id", "swarm")?;
     string(swarm, "description", "swarm")?;
@@ -432,9 +453,11 @@ fn validate_swarm(document: &Document) -> Result<(), String> {
 }
 
 fn validate_task(document: &Document) -> Result<(), String> {
-    if document.sections.keys().any(|name| {
-        !["task", "scope", "execution", "acceptance"].contains(&name.as_str())
-    }) || !document.members.is_empty()
+    if document
+        .sections
+        .keys()
+        .any(|name| !["task", "scope", "execution", "acceptance"].contains(&name.as_str()))
+        || !document.members.is_empty()
     {
         return Err(error("task contract contains an unsupported table"));
     }
@@ -448,7 +471,13 @@ fn validate_task(document: &Document) -> Result<(), String> {
     allowed_keys(
         "scope",
         scope,
-        &["workspace", "allowed_paths", "denied_paths", "authorized_targets", "network"],
+        &[
+            "workspace",
+            "allowed_paths",
+            "denied_paths",
+            "authorized_targets",
+            "network",
+        ],
     )?;
     let workspace = string(scope, "workspace", "scope")?;
     if !safe_relative_path(&workspace) {
@@ -469,7 +498,9 @@ fn validate_task(document: &Document) -> Result<(), String> {
     strings(scope, "denied_paths", "scope")?;
     strings(scope, "authorized_targets", "scope")?;
     if boolean(scope, "network", "scope")? {
-        return Err(error("network access is disabled in this Rusty configuration profile"));
+        return Err(error(
+            "network access is disabled in this Rusty configuration profile",
+        ));
     }
 
     let execution = table(document, "execution")?;
@@ -500,7 +531,9 @@ fn validate_task(document: &Document) -> Result<(), String> {
     if strings(acceptance, "checks", "acceptance")?.is_empty()
         || strings(acceptance, "deliverables", "acceptance")?.is_empty()
     {
-        return Err(error("acceptance checks and deliverables must not be empty"));
+        return Err(error(
+            "acceptance checks and deliverables must not be empty",
+        ));
     }
     Ok(())
 }
