@@ -29,6 +29,8 @@ cargo run -- agent init agents/researcher.toml
 cargo run -- agent inspect agents/researcher.toml
 cargo run -- swarm init teams/local-team.toml
 cargo run -- swarm inspect teams/local-team.toml
+cargo run -- task init tasks/research-task.toml
+cargo run -- task inspect tasks/research-task.toml
 ```
 
 These commands create and inspect local configuration only. The inspect command currently performs basic text checks, not strict TOML validation. No agents are launched.
