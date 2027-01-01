@@ -37,7 +37,7 @@ cargo run -- task init tasks/research-task.toml
 cargo run -- task inspect tasks/research-task.toml
 ```
 
-These commands create and inspect local configuration only. The inspect command currently performs basic text checks, not strict TOML validation. No agents are launched.
+These commands create and inspect local configuration only. Inspect validates Rusty's supported TOML subset, rejects unknown/duplicate fields, enforces typed fields and bounded budgets, and refuses unsafe path scope. It is configuration validation only; no agents are launched.
 
 ## Workstation profiles
 
@@ -55,7 +55,7 @@ Package availability varies by distribution. Unavailable packages are reported r
 
 Rusty provides starter identity and team-composition templates. Users can author names, roles, purposes, member profile paths, workspace boundaries, and resource budgets. The starter swarm defaults to no network, no agent spawning, no shared secrets, no agent-to-agent permissions, and human approval required.
 
-The future execution runtime must add strict schema validation, task contracts, capability mediation, OS-level isolation, cancellation, resource limits, auditable handoffs, and tests before it can be called a functioning swarm. Rusty is provider-independent; no ChatGPT dependency is included.
+The current validator supports the narrow TOML subset emitted by Rusty templates; full TOML 1.0 compatibility, schema versioning/migrations, task-contract adapters, capability mediation, OS-level isolation, cancellation, auditable handoffs, and runtime tests remain future gates. Rusty is provider-independent; no ChatGPT dependency is included.
 
 ## Public HuffmanMainNode ecosystem
 
