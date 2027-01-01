@@ -4,6 +4,10 @@
 
 Base Camp is a local-first Linux terminal environment. Its Rust control plane, **Rusty**, is designed to grow from a safe single-user tool into a user-composed development and agent workbench. Users choose capabilities, define agent identities and task contracts, and assemble small swarms deliberately.
 
+## AI-assisted development
+
+AI coding agents should start with [AGENTS.md](AGENTS.md) and [llms.txt](llms.txt). Claude, Gemini and GitHub Copilot entrypoints are also included. The campaign-wide mission and cross-repository architecture map is maintained in [AI-CAMPAIGN-CONTEXT.md](https://github.com/HuffmanMainNode/HUFFMANMAINNODE-2027/blob/main/AI-CAMPAIGN-CONTEXT.md).
+
 ## Current engineering status
 
 This repository contains a working Ubuntu/Debian package installer, curated tool manifests, and an early Rusty CLI. Rusty can generate and inspect agent identity and swarm-composition templates. It does **not** yet schedule or execute agents, invoke AI models, provide sandboxed workers, or create live swarm communication. Those are explicit next engineering milestones, not shipped features.
