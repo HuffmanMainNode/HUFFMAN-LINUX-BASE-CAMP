@@ -46,7 +46,7 @@ jobs:
       - name: Install installer test tools
         run: sudo apt-get update && sudo apt-get install -y shellcheck
       - name: Installer syntax and tests
-        run: bash -n install.sh && bash tests/test_installer.sh && shellcheck install.sh tests/test_installer.sh tests/test_rusty_cli.sh
+        run: bash -n install.sh get-basecamp.sh tests/test_installer.sh tests/test_bootstrap.sh && bash tests/test_installer.sh && bash tests/test_bootstrap.sh && shellcheck install.sh get-basecamp.sh tests/test_installer.sh tests/test_bootstrap.sh tests/test_rusty_cli.sh
 
   manifests:
     name: Manifest validation / ${{ matrix.os }}
