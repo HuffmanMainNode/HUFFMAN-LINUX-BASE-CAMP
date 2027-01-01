@@ -7,18 +7,19 @@ New-Item -ItemType Directory -Force -Path $Fixture, $Install | Out-Null
 try {
   $Payload = Join-Path $Fixture "rusty-windows-x86_64.exe"
   Copy-Item -LiteralPath (Join-Path $Root "target/release/rusty.exe") -Destination $Payload
-  $Archive = Join-Path $Fixture "rusty-windows-x86_64.zip"
-  Compress-Archive -LiteralPath $Payload -DestinationPath $Archive
-  $Hash = (Get-FileHash -Algorithm SHA256 $Archive).Hash.ToLowerInvariant()
-  "$Hash  rusty-windows-x86_64.zip" | Set-Content -Encoding ascii (Join-Path $Fixture "SHA256SUMS-windows-x86_64")
+  $script:FixtureArchivePath = Join-Path $Fixture "rusty-windows-x86_64.zip"
+  $script:FixtureManifestPath = Join-Path $Fixture "SHA256SUMS-windows-x86_64"
+  Compress-Archive -LiteralPath $Payload -DestinationPath $script:FixtureArchivePath
+  $Hash = (Get-FileHash -Algorithm SHA256 $script:FixtureArchivePath).Hash.ToLowerInvariant()
+  "$Hash  rusty-windows-x86_64.zip" | Set-Content -Encoding ascii $script:FixtureManifestPath
 
   function Invoke-WebRequest {
     param([string]$Uri, [string]$OutFile)
     if ($Uri.EndsWith("rusty-windows-x86_64.zip")) {
-      Copy-Item -LiteralPath $Archive -Destination $OutFile
+      Copy-Item -LiteralPath $script:FixtureArchivePath -Destination $OutFile
     }
     elseif ($Uri.EndsWith("SHA256SUMS-windows-x86_64")) {
-      Copy-Item -LiteralPath (Join-Path $Fixture "SHA256SUMS-windows-x86_64") -Destination $OutFile
+      Copy-Item -LiteralPath $script:FixtureManifestPath -Destination $OutFile
     }
     else {
       throw "Unexpected fixture URL: $Uri"
