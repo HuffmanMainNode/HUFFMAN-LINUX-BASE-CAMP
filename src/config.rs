@@ -149,7 +149,10 @@ fn parse_document(input: &str, kind: Kind) -> Result<Document, String> {
         if line.starts_with("[[") && line.ends_with("]]") {
             let name = line[2..line.len() - 2].trim();
             if name != "members" || !matches!(kind, Kind::Swarm) {
-                return Err(error(format!("line {}: unsupported array table {line}", line_number + 1)));
+                return Err(error(format!(
+                    "line {}: unsupported array table {line}",
+                    line_number + 1
+                )));
             }
             document.members.push(BTreeMap::new());
             current = "members".to_owned();
@@ -162,7 +165,10 @@ fn parse_document(input: &str, kind: Kind) -> Result<Document, String> {
                 return Err(error(format!("line {}: invalid table header", line_number + 1)));
             }
             if name == "members" {
-                return Err(error(format!("line {}: members must use [[members]]", line_number + 1)));
+                return Err(error(format!(
+                    "line {}: members must use [[members]]",
+                    line_number + 1
+                )));
             }
             if document.sections.contains_key(name) {
                 return Err(error(format!("line {}: duplicate table [{name}]", line_number + 1)));
@@ -209,7 +215,11 @@ fn table<'a>(document: &'a Document, name: &str) -> Result<&'a BTreeMap<String, 
         .ok_or_else(|| error(format!("missing required table [{name}]")))
 }
 
-fn allowed_keys(table_name: &str, values: &BTreeMap<String, Value>, allowed: &[&str]) -> Result<(), String> {
+fn allowed_keys(
+    table_name: &str,
+    values: &BTreeMap<String, Value>,
+    allowed: &[&str],
+) -> Result<(), String> {
     for key in values.keys() {
         if !allowed.contains(&key.as_str()) {
             return Err(error(format!("unknown key {key} in [{table_name}]")));
@@ -218,7 +228,11 @@ fn allowed_keys(table_name: &str, values: &BTreeMap<String, Value>, allowed: &[&
     Ok(())
 }
 
-fn get<'a>(values: &'a BTreeMap<String, Value>, key: &str, table_name: &str) -> Result<&'a Value, String> {
+fn get<'a>(
+    values: &'a BTreeMap<String, Value>,
+    key: &str,
+    table_name: &str,
+) -> Result<&'a Value, String> {
     values
         .get(key)
         .ok_or_else(|| error(format!("missing required key {key} in [{table_name}]")))
@@ -247,7 +261,11 @@ fn integer(values: &BTreeMap<String, Value>, key: &str, section: &str) -> Result
     }
 }
 
-fn strings(values: &BTreeMap<String, Value>, key: &str, section: &str) -> Result<Vec<String>, String> {
+fn strings(
+    values: &BTreeMap<String, Value>,
+    key: &str,
+    section: &str,
+) -> Result<Vec<String>, String> {
     match get(values, key, section)? {
         Value::Strings(items) => Ok(items.clone()),
         _ => Err(error(format!("{key} in [{section}] must be an array of strings"))),
@@ -265,7 +283,10 @@ fn safe_relative_path(value: &str) -> bool {
 }
 
 fn validate_agent(document: &Document) -> Result<(), String> {
-    if document.sections.keys().any(|name| !["identity", "capabilities", "policy", "execution"].contains(&name.as_str())) || !document.members.is_empty() {
+    if document.sections.keys().any(|name| {
+        !["identity", "capabilities", "policy", "execution"].contains(&name.as_str())
+    }) || !document.members.is_empty()
+    {
         return Err(error("agent profile contains an unsupported table"));
     }
     let identity = table(document, "identity")?;
@@ -275,11 +296,19 @@ fn validate_agent(document: &Document) -> Result<(), String> {
     }
 
     let capabilities = table(document, "capabilities")?;
-    allowed_keys("capabilities", capabilities, &["tools", "network", "filesystem_scope", "privileged"])?;
+    allowed_keys(
+        "capabilities",
+        capabilities,
+        &["tools", "network", "filesystem_scope", "privileged"],
+    )?;
     strings(capabilities, "tools", "capabilities")?;
     string(capabilities, "filesystem_scope", "capabilities")?;
-    if boolean(capabilities, "network", "capabilities")? || boolean(capabilities, "privileged", "capabilities")? {
-        return Err(error("network and privileged capabilities are disabled in this Rusty configuration profile"));
+    if boolean(capabilities, "network", "capabilities")?
+        || boolean(capabilities, "privileged", "capabilities")?
+    {
+        return Err(error(
+            "network and privileged capabilities are disabled in this Rusty configuration profile",
+        ));
     }
 
     let policy = table(document, "policy")?;
@@ -291,7 +320,11 @@ fn validate_agent(document: &Document) -> Result<(), String> {
     strings(policy, "denied_actions", "policy")?;
 
     let execution = table(document, "execution")?;
-    allowed_keys("execution", execution, &["max_tasks", "max_runtime_seconds", "max_output_bytes"])?;
+    allowed_keys(
+        "execution",
+        execution,
+        &["max_tasks", "max_runtime_seconds", "max_output_bytes"],
+    )?;
     if integer(execution, "max_tasks", "execution")? > 128
         || integer(execution, "max_runtime_seconds", "execution")? > MAX_RUNTIME_SECONDS
         || integer(execution, "max_output_bytes", "execution")? > MAX_OUTPUT_BYTES
@@ -306,7 +339,11 @@ fn validate_swarm(document: &Document) -> Result<(), String> {
         return Err(error("swarm plan contains an unsupported table"));
     }
     let swarm = table(document, "swarm")?;
-    allowed_keys("swarm", swarm, &["id", "description", "max_agents", "max_parallel_tasks", "network"])?;
+    allowed_keys(
+        "swarm",
+        swarm,
+        &["id", "description", "max_agents", "max_parallel_tasks", "network"],
+    )?;
     string(swarm, "id", "swarm")?;
     string(swarm, "description", "swarm")?;
     let max_agents = integer(swarm, "max_agents", "swarm")?;
@@ -319,13 +356,25 @@ fn validate_swarm(document: &Document) -> Result<(), String> {
     }
 
     let governance = table(document, "governance")?;
-    allowed_keys("governance", governance, &["human_approval_required", "allow_agent_spawning", "allow_agent_to_agent_permissions", "shared_secrets", "workspace_scope"])?;
+    allowed_keys(
+        "governance",
+        governance,
+        &[
+            "human_approval_required",
+            "allow_agent_spawning",
+            "allow_agent_to_agent_permissions",
+            "shared_secrets",
+            "workspace_scope",
+        ],
+    )?;
     if !boolean(governance, "human_approval_required", "governance")?
         || boolean(governance, "allow_agent_spawning", "governance")?
         || boolean(governance, "allow_agent_to_agent_permissions", "governance")?
         || boolean(governance, "shared_secrets", "governance")?
     {
-        return Err(error("swarm governance must remain approval-gated with spawning, agent permissions, and shared secrets disabled"));
+        return Err(error(
+            "swarm governance must remain approval-gated with spawning, agent permissions, and shared secrets disabled",
+        ));
     }
     let workspace = string(governance, "workspace_scope", "governance")?;
     if !safe_relative_path(&workspace) {
@@ -340,14 +389,19 @@ fn validate_swarm(document: &Document) -> Result<(), String> {
         let profile = string(member, "agent_profile", "members")?;
         string(member, "role", "members")?;
         if !safe_relative_path(&profile) {
-            return Err(error("agent_profile must be a safe relative path without parent traversal"));
+            return Err(error(
+                "agent_profile must be a safe relative path without parent traversal",
+            ));
         }
     }
     Ok(())
 }
 
 fn validate_task(document: &Document) -> Result<(), String> {
-    if document.sections.keys().any(|name| !["task", "scope", "execution", "acceptance"].contains(&name.as_str())) || !document.members.is_empty() {
+    if document.sections.keys().any(|name| {
+        !["task", "scope", "execution", "acceptance"].contains(&name.as_str())
+    }) || !document.members.is_empty()
+    {
         return Err(error("task contract contains an unsupported table"));
     }
     let task = table(document, "task")?;
@@ -357,7 +411,11 @@ fn validate_task(document: &Document) -> Result<(), String> {
     }
 
     let scope = table(document, "scope")?;
-    allowed_keys("scope", scope, &["workspace", "allowed_paths", "denied_paths", "authorized_targets", "network"])?;
+    allowed_keys(
+        "scope",
+        scope,
+        &["workspace", "allowed_paths", "denied_paths", "authorized_targets", "network"],
+    )?;
     let workspace = string(scope, "workspace", "scope")?;
     if !safe_relative_path(&workspace) {
         return Err(error("workspace must be a safe relative path without parent traversal"));
@@ -373,7 +431,17 @@ fn validate_task(document: &Document) -> Result<(), String> {
     }
 
     let execution = table(document, "execution")?;
-    allowed_keys("execution", execution, &["assigned_agent", "allowed_tools", "max_runtime_seconds", "max_output_bytes", "human_approval_required"])?;
+    allowed_keys(
+        "execution",
+        execution,
+        &[
+            "assigned_agent",
+            "allowed_tools",
+            "max_runtime_seconds",
+            "max_output_bytes",
+            "human_approval_required",
+        ],
+    )?;
     string(execution, "assigned_agent", "execution")?;
     strings(execution, "allowed_tools", "execution")?;
     if integer(execution, "max_runtime_seconds", "execution")? > MAX_RUNTIME_SECONDS
@@ -414,7 +482,8 @@ pub fn inspect(path: &str, kind: Kind) -> Result<(), String> {
     if metadata.len() > MAX_CONFIG_BYTES {
         return Err(error("configuration exceeds the 1 MiB size limit"));
     }
-    let bytes = fs::read(target).map_err(|e| error(format!("cannot read configuration file: {e}")))?;
+    let bytes = fs::read(target)
+        .map_err(|e| error(format!("cannot read configuration file: {e}")))?;
     let input = String::from_utf8(bytes).map_err(|_| error("configuration must be valid UTF-8"))?;
     validate_text(&input, kind)?;
     println!("Configuration passed Rusty's strict schema checks. No task or agent was executed.");
@@ -471,7 +540,9 @@ deliverables = ["Report."]
     #[test]
     fn rejects_network_enablement() {
         let invalid = VALID_TASK.replace("network = false", "network = true");
-        assert!(validate_text(&invalid, Kind::Task).unwrap_err().contains("network access is disabled"));
+        assert!(validate_text(&invalid, Kind::Task)
+            .unwrap_err()
+            .contains("network access is disabled"));
     }
 
     #[test]
