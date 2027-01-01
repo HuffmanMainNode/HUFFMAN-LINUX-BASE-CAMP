@@ -36,3 +36,6 @@ This is a design and configuration scaffold, not a running multi-agent system. R
 ## Provider independence
 
 Rusty does not require ChatGPT or any single AI provider. Provider integrations are not currently shipped. Future model adapters must be optional, user-configured, disclose data flows and costs, and operate behind the same capability policy.
+
+
+See [Agent communication and team composition](AGENT-COMMUNICATION.md) for the proposed message envelope, team roles, continuity and runtime acceptance gates.
