@@ -16,6 +16,8 @@ jobs:
       - name: Rust formatting
         run: cargo fmt --all -- --check
       - name: Rust tests
-        run: cargo test
+        run: cargo test --locked
       - name: Installer syntax and tests
         run: bash -n install.sh && bash tests/test_installer.sh
+      - name: Validate JSON manifests
+        run: python3 -m json.tool manifests/profiles.json >/dev/null && python3 -m json.tool manifests/ecosystem.json >/dev/null
