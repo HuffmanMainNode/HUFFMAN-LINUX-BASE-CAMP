@@ -55,7 +55,7 @@ The future execution runtime must add strict schema validation, task contracts, 
 
 ## Public HuffmanMainNode ecosystem
 
-The public project registry is in [manifests/ecosystem.json](manifests/ecosystem.json). Entries are reference-only: Base Camp does not automatically clone, build, execute, or trust them. Each project requires independent license, dependency, provenance, secret and security review before integration.
+The public project registry is in [manifests/ecosystem.json](manifests/ecosystem.json) and covers the core 18-project HuffmanMainNode engineering portfolio. The master [project index](https://github.com/HuffmanMainNode/HUFFMANMAINNODE-2027/blob/main/PROJECT-INDEX.md) and [portfolio inventory](https://github.com/HuffmanMainNode/HUFFMANMAINNODE-2027/blob/main/PORTFOLIO-INVENTORY.md) provide the broader public account map. Entries are reference-only: Base Camp does not automatically clone, build, execute, or trust them. Each project requires independent license, dependency, provenance, secret and security review before integration.
 
 - [HUFFMANMAINNODE-2027](https://github.com/HuffmanMainNode/HUFFMANMAINNODE-2027)
 - [REVERSE-ENGINEER-EVERYTHING](https://github.com/HuffmanMainNode/REVERSE-ENGINEER-EVERYTHING)
@@ -67,6 +67,14 @@ The public project registry is in [manifests/ecosystem.json](manifests/ecosystem
 - [ZERG-RESOURCE-GOVERNOR](https://github.com/HuffmanMainNode/ZERG-RESOURCE-GOVERNOR)
 - [ZERG-OBSERVATORY](https://github.com/HuffmanMainNode/ZERG-OBSERVATORY)
 - [Huffman-Reverse-Intelligence](https://github.com/HuffmanMainNode/Huffman-Reverse-Intelligence)
+- [OPEN-CAPABILITY-LAB](https://github.com/HuffmanMainNode/OPEN-CAPABILITY-LAB)
+- [Huffman-Defensive-Intelligence](https://github.com/HuffmanMainNode/Huffman-Defensive-Intelligence)
+- [Open-Intelligence-Exchange](https://github.com/HuffmanMainNode/Open-Intelligence-Exchange)
+- [Huffman-Cyber-Observatory](https://github.com/HuffmanMainNode/Huffman-Cyber-Observatory)
+- [Huffman-Protocol](https://github.com/HuffmanMainNode/Huffman-Protocol)
+- [ZERG-SAFE-WORKSPACES](https://github.com/HuffmanMainNode/ZERG-SAFE-WORKSPACES)
+- [ZERG-WORKER-KIT](https://github.com/HuffmanMainNode/ZERG-WORKER-KIT)
+- [ZERG-AGENT-CONTINUITY-CENTER](https://github.com/HuffmanMainNode/ZERG-AGENT-CONTINUITY-CENTER)
 
 Private repositories and credentials are out of scope.
 
