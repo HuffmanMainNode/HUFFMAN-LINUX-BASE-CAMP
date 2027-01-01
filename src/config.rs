@@ -302,6 +302,8 @@ fn safe_relative_path(value: &str) -> bool {
     let path = Path::new(value);
     !value.is_empty()
         && !value.starts_with('~')
+        && !value.contains('\\')
+        && !value.contains(':')
         && !path.is_absolute()
         && path
             .components()
@@ -633,6 +635,18 @@ deliverables = ["Report."]
     fn rejects_parent_traversal() {
         let invalid = VALID_TASK.replace("./workspace", "../outside");
         assert!(validate_text(&invalid, Kind::Task)
+            .unwrap_err()
+            .contains("safe relative path"));
+    }
+
+    #[test]
+    fn rejects_windows_style_paths_on_every_platform() {
+        let backslash = VALID_TASK.replace("./workspace", r"..\outside");
+        assert!(validate_text(&backslash, Kind::Task)
+            .unwrap_err()
+            .contains("safe relative path"));
+        let drive = VALID_TASK.replace("./workspace", r"C:\Windows");
+        assert!(validate_text(&drive, Kind::Task)
             .unwrap_err()
             .contains("safe relative path"));
     }
