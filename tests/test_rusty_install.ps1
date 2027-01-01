@@ -42,6 +42,8 @@ try {
   & (Join-Path $Install "rusty.exe") version
   if ($LASTEXITCODE -ne 0) { throw "Rolled-back Rusty version check failed" }
 
+  & $Installer -InstallDir $Install
+  if ($LASTEXITCODE -ne 0) { throw "Post-rollback install failed with exit code $LASTEXITCODE" }
   & $Installer -InstallDir $Install -Uninstall
   if (Test-Path -LiteralPath (Join-Path $Install "rusty.exe")) { throw "Uninstall left the current binary behind" }
   if (-not (Test-Path -LiteralPath (Join-Path $Install "rusty.previous.exe"))) {
