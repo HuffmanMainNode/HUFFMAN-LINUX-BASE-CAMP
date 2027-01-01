@@ -110,10 +110,7 @@ fn split_array(raw: &str) -> Result<Vec<String>, String> {
     } else if !parts.is_empty() {
         return Err(error("trailing comma in arrays is not supported"));
     }
-    parts
-        .into_iter()
-        .map(|part| parse_string(&part))
-        .collect()
+    parts.into_iter().map(|part| parse_string(&part)).collect()
 }
 
 fn parse_value(raw: &str) -> Result<Value, String> {
@@ -133,7 +130,9 @@ fn parse_value(raw: &str) -> Result<Value, String> {
     if let Ok(number) = raw.parse::<u64>() {
         return Ok(Value::Integer(number));
     }
-    Err(error("unsupported value; use a string, boolean, unsigned integer, or string array"))
+    Err(error(
+        "unsupported value; use a string, boolean, unsigned integer, or string array",
+    ))
 }
 
 fn parse_document(input: &str, kind: Kind) -> Result<Document, String> {
@@ -162,7 +161,10 @@ fn parse_document(input: &str, kind: Kind) -> Result<Document, String> {
         if line.starts_with('[') && line.ends_with(']') {
             let name = line[1..line.len() - 1].trim();
             if name.is_empty() || name.contains('.') || name.contains(' ') {
-                return Err(error(format!("line {}: invalid table header", line_number + 1)));
+                return Err(error(format!(
+                    "line {}: invalid table header",
+                    line_number + 1
+                )));
             }
             if name == "members" {
                 return Err(error(format!(
@@ -171,7 +173,10 @@ fn parse_document(input: &str, kind: Kind) -> Result<Document, String> {
                 )));
             }
             if document.sections.contains_key(name) {
-                return Err(error(format!("line {}: duplicate table [{name}]", line_number + 1)));
+                return Err(error(format!(
+                    "line {}: duplicate table [{name}]",
+                    line_number + 1
+                )));
             }
             document.sections.insert(name.to_owned(), BTreeMap::new());
             current = name.to_owned();
@@ -190,18 +195,30 @@ fn parse_document(input: &str, kind: Kind) -> Result<Document, String> {
             return Err(error(format!("line {}: invalid key", line_number + 1)));
         }
         if current.is_empty() {
-            return Err(error(format!("line {}: key appears before a table", line_number + 1)));
+            return Err(error(format!(
+                "line {}: key appears before a table",
+                line_number + 1
+            )));
         }
         let value = parse_value(raw_value)
             .map_err(|message| error(format!("line {}: {message}", line_number + 1)))?;
 
         let table = if current == "members" {
-            document.members.last_mut().ok_or_else(|| error("member table is missing"))?
+            document
+                .members
+                .last_mut()
+                .ok_or_else(|| error("member table is missing"))?
         } else {
-            document.sections.get_mut(&current).ok_or_else(|| error("table is missing"))?
+            document
+                .sections
+                .get_mut(&current)
+                .ok_or_else(|| error("table is missing"))?
         };
         if table.insert(key.to_owned(), value).is_some() {
-            return Err(error(format!("line {}: duplicate key {key}", line_number + 1)));
+            return Err(error(format!(
+                "line {}: duplicate key {key}",
+                line_number + 1
+            )));
         }
     }
 
@@ -256,8 +273,12 @@ fn boolean(values: &BTreeMap<String, Value>, key: &str, section: &str) -> Result
 fn integer(values: &BTreeMap<String, Value>, key: &str, section: &str) -> Result<u64, String> {
     match get(values, key, section)? {
         Value::Integer(value) if *value > 0 => Ok(*value),
-        Value::Integer(_) => Err(error(format!("{key} in [{section}] must be greater than zero"))),
-        _ => Err(error(format!("{key} in [{section}] must be an unsigned integer"))),
+        Value::Integer(_) => Err(error(format!(
+            "{key} in [{section}] must be greater than zero"
+        ))),
+        _ => Err(error(format!(
+            "{key} in [{section}] must be an unsigned integer"
+        ))),
     }
 }
 
@@ -268,7 +289,9 @@ fn strings(
 ) -> Result<Vec<String>, String> {
     match get(values, key, section)? {
         Value::Strings(items) => Ok(items.clone()),
-        _ => Err(error(format!("{key} in [{section}] must be an array of strings"))),
+        _ => Err(error(format!(
+            "{key} in [{section}] must be an array of strings"
+        ))),
     }
 }
 
@@ -277,9 +300,9 @@ fn safe_relative_path(value: &str) -> bool {
     !value.is_empty()
         && !value.starts_with('~')
         && !path.is_absolute()
-        && path.components().all(|component| {
-            matches!(component, Component::Normal(_) | Component::CurDir)
-        })
+        && path
+            .components()
+            .all(|component| matches!(component, Component::Normal(_) | Component::CurDir))
 }
 
 fn validate_agent(document: &Document) -> Result<(), String> {
@@ -338,7 +361,11 @@ fn validate_agent(document: &Document) -> Result<(), String> {
 }
 
 fn validate_swarm(document: &Document) -> Result<(), String> {
-    if document.sections.keys().any(|name| !["swarm", "governance"].contains(&name.as_str())) {
+    if document
+        .sections
+        .keys()
+        .any(|name| !["swarm", "governance"].contains(&name.as_str()))
+    {
         return Err(error("swarm plan contains an unsupported table"));
     }
     let swarm = table(document, "swarm")?;
@@ -355,7 +382,9 @@ fn validate_swarm(document: &Document) -> Result<(), String> {
         return Err(error("swarm size or parallelism exceeds supported bounds"));
     }
     if boolean(swarm, "network", "swarm")? {
-        return Err(error("network access is disabled in this Rusty configuration profile"));
+        return Err(error(
+            "network access is disabled in this Rusty configuration profile",
+        ));
     }
 
     let governance = table(document, "governance")?;
@@ -381,7 +410,9 @@ fn validate_swarm(document: &Document) -> Result<(), String> {
     }
     let workspace = string(governance, "workspace_scope", "governance")?;
     if !safe_relative_path(&workspace) {
-        return Err(error("workspace_scope must be a safe relative path without parent traversal"));
+        return Err(error(
+            "workspace_scope must be a safe relative path without parent traversal",
+        ));
     }
 
     if document.members.is_empty() || document.members.len() as u64 > max_agents {
@@ -421,7 +452,9 @@ fn validate_task(document: &Document) -> Result<(), String> {
     )?;
     let workspace = string(scope, "workspace", "scope")?;
     if !safe_relative_path(&workspace) {
-        return Err(error("workspace must be a safe relative path without parent traversal"));
+        return Err(error(
+            "workspace must be a safe relative path without parent traversal",
+        ));
     }
     let allowed = strings(scope, "allowed_paths", "scope")?;
     if allowed.is_empty()
@@ -486,13 +519,15 @@ pub fn inspect(path: &str, kind: Kind) -> Result<(), String> {
     let metadata = fs::symlink_metadata(target)
         .map_err(|e| error(format!("cannot inspect configuration file: {e}")))?;
     if metadata.file_type().is_symlink() || !metadata.is_file() {
-        return Err(error("configuration must be a regular file, not a symlink or special file"));
+        return Err(error(
+            "configuration must be a regular file, not a symlink or special file",
+        ));
     }
     if metadata.len() > MAX_CONFIG_BYTES {
         return Err(error("configuration exceeds the 1 MiB size limit"));
     }
-    let bytes = fs::read(target)
-        .map_err(|e| error(format!("cannot read configuration file: {e}")))?;
+    let bytes =
+        fs::read(target).map_err(|e| error(format!("cannot read configuration file: {e}")))?;
     if bytes.len() as u64 > MAX_CONFIG_BYTES {
         return Err(error("configuration exceeds the 1 MiB size limit"));
     }
@@ -540,13 +575,17 @@ deliverables = ["Report."]
     #[test]
     fn rejects_unknown_fields() {
         let invalid = VALID_TASK.replace("network = false", "network = false\nremote_shell = true");
-        assert!(validate_text(&invalid, Kind::Task).unwrap_err().contains("unknown key"));
+        assert!(validate_text(&invalid, Kind::Task)
+            .unwrap_err()
+            .contains("unknown key"));
     }
 
     #[test]
     fn rejects_duplicate_keys() {
         let invalid = VALID_TASK.replace("network = false", "network = false\nnetwork = true");
-        assert!(validate_text(&invalid, Kind::Task).unwrap_err().contains("duplicate key"));
+        assert!(validate_text(&invalid, Kind::Task)
+            .unwrap_err()
+            .contains("duplicate key"));
     }
 
     #[test]
@@ -560,12 +599,16 @@ deliverables = ["Report."]
     #[test]
     fn rejects_parent_traversal() {
         let invalid = VALID_TASK.replace("./workspace", "../outside");
-        assert!(validate_text(&invalid, Kind::Task).unwrap_err().contains("safe relative path"));
+        assert!(validate_text(&invalid, Kind::Task)
+            .unwrap_err()
+            .contains("safe relative path"));
     }
 
     #[test]
     fn rejects_malformed_values() {
         let invalid = VALID_TASK.replace("max_runtime_seconds = 300", "max_runtime_seconds = 3.0");
-        assert!(validate_text(&invalid, Kind::Task).unwrap_err().contains("unsupported value"));
+        assert!(validate_text(&invalid, Kind::Task)
+            .unwrap_err()
+            .contains("unsupported value"));
     }
 }
