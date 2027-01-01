@@ -493,6 +493,9 @@ pub fn inspect(path: &str, kind: Kind) -> Result<(), String> {
     }
     let bytes = fs::read(target)
         .map_err(|e| error(format!("cannot read configuration file: {e}")))?;
+    if bytes.len() as u64 > MAX_CONFIG_BYTES {
+        return Err(error("configuration exceeds the 1 MiB size limit"));
+    }
     let input = String::from_utf8(bytes).map_err(|_| error("configuration must be valid UTF-8"))?;
     validate_text(&input, kind)?;
     println!("Configuration passed Rusty's strict schema checks. No task or agent was executed.");
