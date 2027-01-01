@@ -93,7 +93,7 @@ Private repositories and credentials are out of scope.
 
 ## Documentation
 
-See [Installation](docs/INSTALLATION.md), [Architecture](docs/ARCHITECTURE.md), [Ecosystem integration map](docs/ECOSYSTEM-MAP.md), [Security model](docs/SECURITY-MODEL.md), [Rusty](docs/RUSTY.md), [Tool catalog](docs/TOOL-CATALOG.md), [Rookie guide](docs/ROOKIE-GUIDE.md), [Expert guide](docs/EXPERT-GUIDE.md), [Roadmap](ROADMAP.md), [Contributing](CONTRIBUTING.md), and [Security reporting](SECURITY.md).
+See [Installation](docs/INSTALLATION.md), [Architecture](docs/ARCHITECTURE.md), [Ecosystem integration map](docs/ECOSYSTEM-MAP.md), [Security model](docs/SECURITY-MODEL.md), [Rusty](docs/RUSTY.md), [Agent communication](docs/AGENT-COMMUNICATION.md), [Tool catalog](docs/TOOL-CATALOG.md), [Rookie guide](docs/ROOKIE-GUIDE.md), [Expert guide](docs/EXPERT-GUIDE.md), [Roadmap](ROADMAP.md), [Contributing](CONTRIBUTING.md), and [Security reporting](SECURITY.md).
 
 ## Release standard
 
