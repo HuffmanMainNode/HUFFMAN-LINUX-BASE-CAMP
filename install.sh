@@ -61,4 +61,12 @@ fi
 "${APT[@]}" update
 "${APT[@]}" install --no-install-recommends -y "${AVAILABLE[@]}"
 echo "Base packages installed. Review documentation and configure tools individually."
+if [[ "$PROFILE" == developer || "$PROFILE" == full ]]; then
+  if command -v cargo >/dev/null 2>&1; then
+    cargo install --path . --locked --root "$HOME/.local"
+    echo "Rusty installed under $HOME/.local/bin; add that directory to PATH if needed."
+  else
+    echo "Rust toolchain unavailable; Rusty was not installed." >&2
+  fi
+fi
 echo "This does not constitute a complete or certified security workstation."
